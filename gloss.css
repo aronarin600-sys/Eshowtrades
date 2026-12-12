@@ -1,0 +1,120 @@
+/* ==========================================================================
+   GLOSSY LOOK (buttons + top menu) — public website only
+   To UNDO: delete the line  <link rel="stylesheet" href="gloss.css">  from the pages
+   (or delete this file). Nothing else depends on it.
+   ========================================================================== */
+
+/* ---------- buttons: glass highlight on top, soft depth underneath ---------- */
+.btn {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.18),
+        0 4px 14px rgba(212, 175, 55, 0.22);
+}
+.btn::after {
+    content: "";
+    position: absolute;
+    left: 2px; right: 2px; top: 1px;
+    height: 48%;
+    border-radius: inherit;
+    border-bottom-left-radius: 40% 60%;
+    border-bottom-right-radius: 40% 60%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity 0.3s;
+}
+.btn:hover {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.18),
+        0 10px 28px rgba(212, 175, 55, 0.38);
+}
+.btn:hover::after { opacity: 0.85; }
+
+/* outline buttons: clear glass with a gold rim */
+.btn-outline {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.25),
+        0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.btn-outline::after { height: 42%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0)); }
+.btn-outline:hover {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.2),
+        0 8px 22px rgba(212, 175, 55, 0.22);
+}
+
+/* light theme: gentler shadows */
+:root[data-theme="light"] .btn-outline {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.6));
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2px 6px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+:root[data-theme="light"] .btn-outline::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0)); }
+
+/* ---------- top menu (computers): links sit in a glass bar, each link a glossy pill ---------- */
+@media (min-width: 1025px) {
+    .nav-links {
+        gap: 4px;
+        padding: 5px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.25);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+    .nav-links a:not(.btn) {
+        padding: 8px 16px;
+        border-radius: 999px;
+        transition: color 0.2s, background 0.25s, box-shadow 0.25s;
+    }
+    .nav-links a:not(.btn)::after { display: none; }   /* the pill replaces the underline */
+    .nav-links a:not(.btn):hover {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .nav-links a.active {
+        color: var(--on-gold) !important;
+        background: var(--gold-gradient);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.6),
+            inset 0 -2px 6px rgba(0, 0, 0, 0.18),
+            0 4px 14px rgba(212, 175, 55, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    .nav-links a.active::before {
+        content: "";
+        position: absolute;
+        left: 3px; right: 3px; top: 1px;
+        height: 50%;
+        border-radius: 999px 999px 40% 40%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05));
+        pointer-events: none;
+    }
+    .nav-links > .btn, .nav-links > .icon-btn { margin-left: 4px; }
+
+    :root[data-theme="light"] .nav-links {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.7));
+        border-color: rgba(15, 23, 42, 0.08);
+        box-shadow: inset 0 1px 0 #fff, 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    :root[data-theme="light"] .nav-links a:not(.btn):hover { background: rgba(15, 23, 42, 0.05); box-shadow: none; }
+}
+
+/* ---------- cookie banner buttons (all three stay equal) ---------- */
+.cc-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -2px 6px rgba(0, 0, 0, 0.25);
+}
+.cc-btn:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(212, 175, 55, 0.18); }
+:root[data-theme="light"] .cc-btn {
+    background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.7));
+    box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgba(15, 23, 42, 0.06);
+}
