@@ -504,6 +504,11 @@
             box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
         }
 .admin-legal-footer { border-top: 1px solid var(--border-subtle); padding: 18px 20px 26px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }        .admin-legal-footer a { color: var(--text-muted); text-decoration: none; } .admin-legal-footer a:hover { color: var(--text-main); text-decoration: underline; }
+        .social-rows { display: grid; gap: 10px; }
+        .social-row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; }
+        .social-tick { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; margin: 0; }
+        .social-tick input { width: 18px; height: 18px; accent-color: var(--gold-primary, #d4af37); margin: 0; }
+        @media (max-width: 600px) { .social-row { grid-template-columns: 1fr; gap: 6px; } }
     </style>
 </head>
 
@@ -1017,6 +1022,23 @@
 
             <!-- TAB 4: SETTINGS & SQL SETUP -->
             <div id="tab-settings" class="tab-content">
+                <!-- Social media links on the public website (site_settings.social_links) -->
+                <div class="card" id="socialCard">
+                    <div class="card-header">
+                        <h3 class="card-title">Social Media Links</h3>
+                        <span id="socialStatus" style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">Checking…</span>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
+                        Tick a platform to show it on the website. Unticked platforms are hidden completely (no icon, no link).
+                        Paste the full link starting with https:// — a ticked platform without a link shows as "coming soon".
+                    </p>
+                    <div id="socialRows" class="social-rows"></div>
+                    <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+                        <button class="btn btn-sm" id="saveSocialBtn" type="button" disabled>💾 Save Social Links</button>
+                    </div>
+                    <div id="socialHint" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 10px;"></div>
+                </div>
+
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">Reporting Currency & Settings</h3>
@@ -1231,6 +1253,7 @@
             refreshAccountAndRecords();
             loadPublicUsdSetting();
             loadPerfShow();
+            loadSocial();
             loadHomepageStats();
             loadReviews();
             loadInquiries();
@@ -1428,6 +1451,64 @@
                 showNotice("Could not update: " + err.message, "error");
                 btn.disabled = false;
             }
+        });
+
+        // ---- Social media links on the website (site_settings.social_links; only admins can change it) ----
+        const SOCIAL_LIST = [["telegram", "Telegram"], ["discord", "Discord"], ["tiktok", "TikTok"], ["instagram", "Instagram"], ["threads", "Threads"], ["youtube", "YouTube"], ["x", "X (Twitter)"]];
+        const socialEsc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        function renderSocialRows(cfg) {
+            document.getElementById("socialRows").innerHTML = SOCIAL_LIST.map(([k, label]) => {
+                const s = (cfg && cfg[k]) || {};
+                return `<div class="social-row">
+                    <label class="social-tick"><input type="checkbox" data-social-on="${k}" ${s.on ? "checked" : ""}> <span>${label}</span></label>
+                    <input type="url" data-social-url="${k}" value="${socialEsc(s.url || "")}" placeholder="https://… (${label} link)" maxlength="300" aria-label="${label} link">
+                </div>`;
+            }).join("");
+            const n = SOCIAL_LIST.filter(([k]) => cfg && cfg[k] && cfg[k].on).length;
+            const st = document.getElementById("socialStatus");
+            st.textContent = n ? `${n} shown on the website` : "All hidden from visitors";
+            st.style.color = n ? "#10b981" : "var(--gold-light)";
+        }
+        async function loadSocial() {
+            const supabase = window.SPACFX.getClient();
+            if (!supabase) return;
+            try {
+                const [{ data: setting, error }, { data: admin }] = await Promise.all([
+                    supabase.from("site_settings").select("social_links").eq("id", 1).maybeSingle(),
+                    supabase.rpc("is_admin"),
+                ]);
+                if (error || !setting) {
+                    renderSocialRows({});
+                    document.getElementById("socialStatus").textContent = "Not set up";
+                    document.getElementById("socialHint").textContent = "Run supabase_social_links.sql in the Supabase SQL Editor to enable this. Until then no social links are shown on the website.";
+                    return;
+                }
+                renderSocialRows(setting.social_links || {});
+                document.getElementById("saveSocialBtn").disabled = admin !== true;
+                document.getElementById("socialHint").textContent = admin === true ? "" : "Your account is not on the admin allowlist, so this setting is read-only.";
+            } catch (err) { console.warn("Could not load social links:", err); }
+        }
+        document.getElementById("saveSocialBtn").addEventListener("click", async () => {
+            const supabase = window.SPACFX.getClient();
+            if (!supabase) return;
+            const cfg = {};
+            for (const [k, label] of SOCIAL_LIST) {
+                const on = document.querySelector(`[data-social-on="${k}"]`).checked;
+                const url = document.querySelector(`[data-social-url="${k}"]`).value.trim();
+                if (url && !/^https:\/\/\S+$/i.test(url)) { showNotice(`The ${label} link must start with https:// (no spaces).`, "error"); return; }
+                cfg[k] = { on, url };
+            }
+            const btn = document.getElementById("saveSocialBtn");
+            btn.disabled = true;
+            try {
+                const { data, error } = await supabase.from("site_settings").update({ social_links: cfg }).eq("id", 1).select("social_links");
+                if (error) throw error;
+                if (!data || data.length === 0) throw new Error("Not permitted. Only allowlisted admins can change this setting.");
+                renderSocialRows(data[0].social_links || {});
+                showNotice("Social media links saved. The website shows only the ticked platforms.", "success");
+            } catch (err) {
+                showNotice("Could not save: " + err.message, "error");
+            } finally { btn.disabled = false; }
         });
 
         let startingCapital = null;

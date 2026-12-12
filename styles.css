@@ -4901,3 +4901,6 @@ section.stats-section { position: relative; overflow: hidden; padding: clamp(56p
 
 /* Performance Tracker on/off (Admin Portal switch): hidden items stay hidden */
 [data-perf][hidden], [data-perf-off][hidden] { display: none !important; }
+
+/* social links switch (Admin Portal): unticked platforms stay hidden */
+.app-icons[hidden], .contact-method[hidden] { display: none !important; }

@@ -105,7 +105,7 @@
                     <a href="#mentorship" class="btn btn-outline">Explore Mentorship</a>
                 </div>
                 <!-- Real app icons (links from OFFICIAL_LINKS at the top of this file) -->
-                <div class="app-icons" id="heroAppIcons" aria-label="Eshow Trades contact and social media"></div>
+                <div class="app-icons" id="heroAppIcons" aria-label="Eshow Trades contact and social media" hidden></div>
             </div>
 
             <!-- Moving brand strip -->
@@ -566,11 +566,11 @@
                             </div>
                         </div>
 
-                        <div class="contact-method">
+                        <div class="contact-method" id="tgMethod" hidden>
                             <div class="contact-icon ci-3d ci-tg" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ci-plane" d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.35-1.78.84l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.62-.2L6.2 13.2l-4.87-1.52c-1.06-.33-1.08-1.06.22-1.57L20.6 2.78c.88-.33 1.65.2 1.34 1.52z"/></svg></div>
                             <div>
                                 <h4>Telegram</h4>
-                                <a href="#" target="_blank" rel="noopener">@SPACFX_Official</a>
+                                <a href="#" id="tgMethodLink" target="_blank" rel="noopener noreferrer">@SPACFX_Official</a>
                                 <p style="font-size: 0.8rem; margin-top: 2px;">Daily market insights and session recaps.</p>
                             </div>
                         </div>
@@ -988,12 +988,38 @@
             x: { label: "X", svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.6l5.24 6.93 6.06-6.93zm-1.29 19.5h2.04L6.49 3.24H4.3l13.31 17.41z"/></svg>' },
         };
 
+        // Which platforms to show + their links: set in Admin Portal → Social Media Links.
+        // Not ticked = hidden. Ticked without a link = "coming soon". Unknown (setting not loaded) = hidden.
+        let SOCIAL = {};
+        const socialOn = (k) => !!(SOCIAL[k] && SOCIAL[k].on);
+        const socialUrl = (k) => {
+            const s = SOCIAL[k] || {}, fb = (typeof OFFICIAL_LINKS === "object" && OFFICIAL_LINKS && OFFICIAL_LINKS[k]) || "";
+            const u = String((typeof s.url === "string" && s.url.trim()) || fb || "").trim();
+            return /^https:\/\/\S+$/i.test(u) ? u : "";
+        };
+        async function loadSocialSettings() {
+            try {
+                const c = window.SPACFX && window.SPACFX.getClient ? window.SPACFX.getClient() : null;
+                if (!c) return {};
+                const { data, error } = await c.from("site_settings").select("social_links").eq("id", 1).maybeSingle();
+                return !error && data && data.social_links && typeof data.social_links === "object" ? data.social_links : {};
+            } catch (e) { return {}; }
+        }
+        function renderTelegramMethod() {
+            const box = document.getElementById("tgMethod"); if (!box) return;
+            const url = socialUrl("telegram"), a = document.getElementById("tgMethodLink");
+            box.hidden = !socialOn("telegram");
+            if (url) { a.href = url; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Link coming soon"; }
+        }
+
         function renderConnectIcons() {
             if (!document.getElementById("connect")) return; // section removed from the page
-            const links = (typeof OFFICIAL_LINKS === "object" && OFFICIAL_LINKS) || {};
+            const links = {}; ["telegram", "discord", "tiktok", "instagram", "threads", "youtube", "x"].forEach((k) => { links[k] = socialUrl(k); });
             const valid = (u) => typeof u === "string" && /^https:\/\/\S+$/i.test(u.trim());
-            // Every button is always shown. Without a link it is a "Soon" placeholder (not clickable).
+            // Only platforms ticked in the Admin Portal are shown. Without a link it is a "Soon" placeholder (not clickable).
             const build = (keys, containerId, groupId) => {
+                keys = keys.filter(socialOn);
+                if (!keys.length) { document.getElementById(groupId).hidden = true; return; }
                 const html = keys.map(k => {
                     const icon = CONNECT_ICONS[k];
                     if (!valid(links[k])) {
@@ -1036,10 +1062,12 @@
         function renderHeroAppIcons() {
             const box = document.getElementById("heroAppIcons");
             if (!box) return;
-            const links = (typeof OFFICIAL_LINKS === "object" && OFFICIAL_LINKS) || {};
+            const shown = APP_ICONS.filter((a) => socialOn(a.key));
+            box.hidden = !shown.length;
+            if (!shown.length) return;
             const valid = (u) => typeof u === "string" && /^https:\/\/\S+$/i.test(u.trim());
-            box.innerHTML = APP_ICONS.map((a) => {
-                const url = links[a.key];
+            box.innerHTML = shown.map((a) => {
+                const url = socialUrl(a.key);
                 if (valid(url)) {
                     return `<a class="app-icon" href="${url.trim().replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" aria-label="Eshow Trades on ${a.label}" title="${a.label}">${a.svg}</a>`;
                 }
@@ -1068,8 +1096,7 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            renderHeroAppIcons();
-            renderConnectIcons();
+            loadSocialSettings().then((s) => { SOCIAL = s || {}; renderHeroAppIcons(); renderConnectIcons(); renderTelegramMethod(); });
             fetchReviews();
             initVisitorReviewForm();
         });
