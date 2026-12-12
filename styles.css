@@ -4911,12 +4911,12 @@ section.stats-section { position: relative; overflow: hidden; padding: clamp(56p
 
 /* ==========================================================================
    TRADING JOURNAL button (Home, under Explore Mentorship) — admins only
-   Same style as Explore Mentorship, a little smaller. Pressing it: the button squeezes in,
-   a gold ring bursts outward and a light sweep runs across, then the journal opens.
+   Same style as Explore Mentorship, a little smaller. Pressing it: it grows a touch, then shrinks,
+   blurs and disappears while a gold ring bursts outward; then the journal opens.
    ========================================================================== */
 .hero-journal { display: flex; justify-content: center; }
-.hero-journal .journal-btn { margin-top: 14px; padding: 9px 20px; font-size: 0.76rem; }
-.journal-btn.jb-press { animation: jbSqueeze 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.hero-journal .journal-btn { margin-top: 28px; padding: 9px 20px; font-size: 0.76rem; }
+.journal-btn.jb-press { animation: jbVanish 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards; pointer-events: none; }
 .journal-btn.jb-press::before { left: 130%; transition: left 0.45s ease-out; }
 .jb-ring {
     position: fixed; pointer-events: none; z-index: 50;
@@ -4924,5 +4924,6 @@ section.stats-section { position: relative; overflow: hidden; padding: clamp(56p
     animation: jbRing 0.55s ease-out forwards;
 }
 @keyframes jbSqueeze { 0% { transform: scale(1); } 35% { transform: scale(0.9); } 100% { transform: scale(1); } }
+@keyframes jbVanish { 0% { transform: scale(1); opacity: 1; filter: blur(0); } 25% { transform: scale(1.06); opacity: 1; filter: blur(0); } 100% { transform: scale(0.4); opacity: 0; filter: blur(6px); } }
 @keyframes jbRing { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.45, 1.9); } }
 @media (prefers-reduced-motion: reduce) { .journal-btn.jb-press, .jb-ring { animation: none; } }

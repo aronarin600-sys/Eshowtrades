@@ -1064,7 +1064,6 @@
         // Trading Journal button (admins only): press effect, then open the journal
         window.addEventListener("DOMContentLoaded", () => {
             const b = document.querySelector(".journal-btn");
-            if (!b) return;
             b.addEventListener("click", (e) => {
                 if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;   // new tab: no delay
                 e.preventDefault();
@@ -1075,8 +1074,9 @@
                 ring.addEventListener("animationend", () => ring.remove());
                 b.classList.remove("jb-press"); void b.offsetWidth; b.classList.add("jb-press");
                 const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                setTimeout(() => { location.href = b.getAttribute("href"); }, reduce ? 0 : 380);
+                setTimeout(() => { location.href = b.getAttribute("href"); }, reduce ? 0 : 480);
             });
+            window.addEventListener("pageshow", () => b.classList.remove("jb-press"));   // coming back with the Back button: show it again
         });
 
         function renderHeroAppIcons() {
