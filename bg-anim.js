@@ -1,15 +1,22 @@
 /* ==========================================================================
-   BACKGROUND ANIMATION (trial) — slow "aurora": soft gold / teal / blue lights
-   drifting behind the page, with two faint gold wave lines.
-   Sits between the stars and the floating shapes; the page design is untouched.
+   BACKGROUND TRIAL — everything in this file can be undone in one step:
+     1. no floating triangles / cubes / diamonds
+     2. the moving stars are blue
+     3. the soft background glow is green + blue (no gold)
+     4. slow "aurora" lights in green / teal / blue with two faint teal wave lines
+   The page design itself (text, cards, buttons, layout) is untouched.
 
    To UNDO: delete the line  <script src="bg-anim.js"></script>  from the pages
-   (or delete this file). Nothing else depends on it.
+   (or delete this file). Without it the site is exactly as before.
    ========================================================================== */
 (function () {
     "use strict";
     if (window.__eshowBgAnim) return;
     window.__eshowBgAnim = true;
+
+    // read by site.js when the page starts (this file loads before that happens)
+    window.ESHOW_NO_SHAPES = true;                                                        // 1. no triangles
+    window.ESHOW_STAR_TINTS = ["147,197,253", "96,165,250", "125,211,252", "191,219,254"]; // 2. blue stars
 
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -17,7 +24,14 @@
     css.textContent =
         ".bg-aurora{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:0;transition:opacity 2.4s ease}" +
         ".bg-aurora.is-on{opacity:1}" +
-        ":root[data-theme=\"light\"] .bg-aurora.is-on{opacity:.55}";
+        ":root[data-theme=\"light\"] .bg-aurora.is-on{opacity:.55}" +
+        ".bg3d{display:none!important}" +
+        // 3. green + blue glow instead of gold (top of the Home page and the light that drifts as you scroll)
+        ".hero-orb.o1{background:radial-gradient(circle,rgba(16,185,129,.16) 0%,transparent 70%)!important}" +
+        ".hero-orb.o3{background:radial-gradient(circle,rgba(10,87,255,.16) 0%,transparent 70%)!important}" +
+        "@media (min-width:769px){:root:not([data-theme=\"light\"]) body::before{background:" +
+        "radial-gradient(55% 32% at calc(15% + var(--scroll-p,0) * 70%) calc(8% + var(--scroll-p,0) * 70%),rgba(16,185,129,.13),transparent 70%)," +
+        "radial-gradient(50% 30% at calc(85% - var(--scroll-p,0) * 70%) calc(92% - var(--scroll-p,0) * 60%),rgba(10,87,255,.13),transparent 70%)!important}}";
     document.head.appendChild(css);
 
     function start() {
@@ -41,10 +55,10 @@
 
         // lights: colour, size, and a slow looping path (different speeds so it never looks repeated)
         const LIGHTS = [
-            { c: [212, 175, 55], a: 0.16, r: 0.55, px: 0.25, py: 0.30, ax: 0.22, ay: 0.18, sx: 0.00011, sy: 0.00008, ph: 0.0 },
+            { c: [16, 185, 129], a: 0.15, r: 0.55, px: 0.25, py: 0.30, ax: 0.22, ay: 0.18, sx: 0.00011, sy: 0.00008, ph: 0.0 },
             { c: [0, 224, 195],  a: 0.10, r: 0.50, px: 0.78, py: 0.25, ax: 0.20, ay: 0.22, sx: 0.00009, sy: 0.00012, ph: 1.7 },
             { c: [10, 87, 255],  a: 0.12, r: 0.60, px: 0.65, py: 0.80, ax: 0.25, ay: 0.15, sx: 0.00007, sy: 0.00010, ph: 3.1 },
-            { c: [242, 220, 147], a: 0.08, r: 0.45, px: 0.15, py: 0.85, ax: 0.18, ay: 0.20, sx: 0.00012, sy: 0.00007, ph: 4.4 }
+            { c: [56, 189, 248], a: 0.09, r: 0.45, px: 0.15, py: 0.85, ax: 0.18, ay: 0.20, sx: 0.00012, sy: 0.00007, ph: 4.4 }
         ];
 
         const draw = (t) => {
@@ -61,7 +75,7 @@
                 ctx.fillStyle = g;
                 ctx.fillRect(0, 0, W, H);
             });
-            // two faint gold wave lines drifting across
+            // two faint teal wave lines drifting across
             ctx.globalCompositeOperation = "source-over";
             for (let k = 0; k < 2; k++) {
                 ctx.beginPath();
@@ -70,7 +84,7 @@
                     const y = base + Math.sin(x / W * Math.PI * 2 * (1.2 + k * 0.5) + sp) * amp + Math.sin(x / W * 9 + sp * 1.7) * amp * 0.25;
                     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                 }
-                ctx.strokeStyle = `rgba(212,175,55,${0.10 - k * 0.03})`;
+                ctx.strokeStyle = `rgba(45,212,191,${0.10 - k * 0.03})`;
                 ctx.lineWidth = 1;
                 ctx.stroke();
             }
