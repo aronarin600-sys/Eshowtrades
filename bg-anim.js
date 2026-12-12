@@ -2,8 +2,8 @@
    BACKGROUND TRIAL — everything in this file can be undone in one step:
      1. no floating triangles / cubes / diamonds
      2. the moving stars are blue
-     3. the soft background glow is green + blue (no gold)
-     4. slow "aurora" lights in green / teal / blue with two faint teal wave lines
+     3. clean black background (no gold / green / blue glow)
+     4. a slowly turning globe (a world made of fine lines) in the middle, behind everything
    The page design itself (text, cards, buttons, layout) is untouched.
 
    To UNDO: delete the line  <script src="bg-anim.js"></script>  from the pages
@@ -22,72 +22,90 @@
 
     const css = document.createElement("style");
     css.textContent =
-        ".bg-aurora{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:0;transition:opacity 2.4s ease}" +
-        ".bg-aurora.is-on{opacity:1}" +
-        ":root[data-theme=\"light\"] .bg-aurora.is-on{opacity:.55}" +
+        ".bg-globe{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:0;transition:opacity 2.4s ease}" +
+        ".bg-globe.is-on{opacity:1}" +
+        ":root[data-theme=\"light\"] .bg-globe.is-on{opacity:.5}" +
         ".bg3d{display:none!important}" +
-        // 3. green + blue glow instead of gold (top of the Home page and the light that drifts as you scroll)
-        ".hero-orb.o1{background:radial-gradient(circle,rgba(16,185,129,.16) 0%,transparent 70%)!important}" +
-        ".hero-orb.o3{background:radial-gradient(circle,rgba(10,87,255,.16) 0%,transparent 70%)!important}" +
-        "@media (min-width:769px){:root:not([data-theme=\"light\"]) body::before{background:" +
-        "radial-gradient(55% 32% at calc(15% + var(--scroll-p,0) * 70%) calc(8% + var(--scroll-p,0) * 70%),rgba(16,185,129,.13),transparent 70%)," +
-        "radial-gradient(50% 30% at calc(85% - var(--scroll-p,0) * 70%) calc(92% - var(--scroll-p,0) * 60%),rgba(10,87,255,.13),transparent 70%)!important}}";
+        // 3. clean black: no coloured glows
+        ".hero-orb{display:none!important}" +
+        ":root:not([data-theme=\"light\"]) body::before{background:none!important}";
     document.head.appendChild(css);
 
     function start() {
         const cv = document.createElement("canvas");
-        cv.className = "bg-aurora";
+        cv.className = "bg-globe";
         cv.setAttribute("aria-hidden", "true");
         document.body.prepend(cv);
         const ctx = cv.getContext("2d");
         if (!ctx) return;
 
-        // drawn at half resolution: the lights are soft, so this looks the same and costs far less
-        const SCALE = 0.5;
-        let W = 0, H = 0;
+        let W = 0, H = 0, dpr = 1;
         const resize = () => {
-            W = Math.max(1, Math.round(innerWidth * SCALE));
-            H = Math.max(1, Math.round(innerHeight * SCALE));
-            cv.width = W; cv.height = H;
+            dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            W = innerWidth; H = innerHeight;
+            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         };
         resize();
         addEventListener("resize", resize);
 
-        // lights: colour, size, and a slow looping path (different speeds so it never looks repeated)
-        const LIGHTS = [
-            { c: [16, 185, 129], a: 0.15, r: 0.55, px: 0.25, py: 0.30, ax: 0.22, ay: 0.18, sx: 0.00011, sy: 0.00008, ph: 0.0 },
-            { c: [0, 224, 195],  a: 0.10, r: 0.50, px: 0.78, py: 0.25, ax: 0.20, ay: 0.22, sx: 0.00009, sy: 0.00012, ph: 1.7 },
-            { c: [10, 87, 255],  a: 0.12, r: 0.60, px: 0.65, py: 0.80, ax: 0.25, ay: 0.15, sx: 0.00007, sy: 0.00010, ph: 3.1 },
-            { c: [56, 189, 248], a: 0.09, r: 0.45, px: 0.15, py: 0.85, ax: 0.18, ay: 0.20, sx: 0.00012, sy: 0.00007, ph: 4.4 }
-        ];
+        const D = Math.PI / 180, TILT = 23.4 * D;          // the Earth's tilt
+        const cT = Math.cos(TILT), sT = Math.sin(TILT);
+        // a point on the globe (latitude, longitude) turned by `rot`, tilted, then seen from the front
+        const P = (lat, lon, rot) => {
+            const cl = Math.cos(lat);
+            const x = cl * Math.sin(lon + rot), y0 = Math.sin(lat), z0 = cl * Math.cos(lon + rot);
+            return [x, y0 * cT - z0 * sT, y0 * sT + z0 * cT];   // [x, y, z]; z > 0 = facing you
+        };
+
+        // a few hundred fixed "city light" dots spread over the globe
+        const DOTS = [];
+        for (let i = 0; i < 420; i++) {
+            const u = (i + 0.5) / 420, lat = Math.asin(2 * u - 1), lon = i * 2.39996;   // even spread (golden angle)
+            if (Math.sin(lat * 3 + lon * 2) + Math.cos(lon * 3 - lat) > 0.6) DOTS.push([lat, lon]);   // clumps, like land
+        }
 
         const draw = (t) => {
             ctx.clearRect(0, 0, W, H);
-            ctx.globalCompositeOperation = "lighter";
-            const m = Math.max(W, H);
-            LIGHTS.forEach((L) => {
-                const x = (L.px + Math.sin(t * L.sx + L.ph) * L.ax) * W;
-                const y = (L.py + Math.cos(t * L.sy + L.ph * 0.7) * L.ay) * H;
-                const r = L.r * m * (0.9 + 0.1 * Math.sin(t * 0.0003 + L.ph));
-                const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-                g.addColorStop(0, `rgba(${L.c[0]},${L.c[1]},${L.c[2]},${L.a})`);
-                g.addColorStop(1, `rgba(${L.c[0]},${L.c[1]},${L.c[2]},0)`);
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, W, H);
-            });
-            // two faint teal wave lines drifting across
-            ctx.globalCompositeOperation = "source-over";
-            for (let k = 0; k < 2; k++) {
-                ctx.beginPath();
-                const base = H * (0.38 + k * 0.28), amp = H * (0.05 + k * 0.02), sp = t * (0.00018 + k * 0.00007);
-                for (let x = 0; x <= W; x += 6) {
-                    const y = base + Math.sin(x / W * Math.PI * 2 * (1.2 + k * 0.5) + sp) * amp + Math.sin(x / W * 9 + sp * 1.7) * amp * 0.25;
-                    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            const R = Math.min(W, H) * (W < 700 ? 0.36 : 0.30);
+            const cx = W / 2, cy = H * 0.52;
+            const rot = t * 0.00006;                         // one full turn about every 100 seconds
+
+            // soft atmosphere ring
+            const g = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.25);
+            g.addColorStop(0, "rgba(96,165,250,0.10)");
+            g.addColorStop(1, "rgba(96,165,250,0)");
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2); ctx.fill();
+            // dark body so stars do not show through the globe
+            ctx.fillStyle = "rgba(5,8,14,0.85)";
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+            // grid lines: front half brighter, back half very faint
+            const seg = (pts) => {
+                for (let i = 1; i < pts.length; i++) {
+                    const a = pts[i - 1], b = pts[i], z = (a[2] + b[2]) / 2;
+                    ctx.strokeStyle = z > 0 ? `rgba(147,197,253,${0.10 + z * 0.22})` : `rgba(147,197,253,${0.035})`;
+                    ctx.beginPath(); ctx.moveTo(cx + a[0] * R, cy - a[1] * R); ctx.lineTo(cx + b[0] * R, cy - b[1] * R); ctx.stroke();
                 }
-                ctx.strokeStyle = `rgba(45,212,191,${0.10 - k * 0.03})`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
+            };
+            ctx.lineWidth = 0.8;
+            for (let lon = 0; lon < 180; lon += 20) {           // meridians (pole to pole)
+                const pts = []; for (let lat = -90; lat <= 270; lat += 6) pts.push(P(lat * D, lon * D, rot)); seg(pts);
             }
+            for (let lat = -60; lat <= 60; lat += 20) {          // parallels (around)
+                const pts = []; for (let lon = 0; lon <= 360; lon += 6) pts.push(P(lat * D, lon * D, rot)); seg(pts);
+            }
+            // land-like dots on the front side
+            DOTS.forEach(([lat, lon]) => {
+                const p = P(lat, lon, rot);
+                if (p[2] <= 0.05) return;
+                ctx.fillStyle = `rgba(191,219,254,${0.15 + p[2] * 0.5})`;
+                ctx.beginPath(); ctx.arc(cx + p[0] * R, cy - p[1] * R, 1 + p[2] * 0.8, 0, Math.PI * 2); ctx.fill();
+            });
+            // outline
+            ctx.strokeStyle = "rgba(147,197,253,0.28)"; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
         };
 
         if (reduce) { draw(0); cv.classList.add("is-on"); return; }   // reduce motion: one still picture
@@ -95,7 +113,7 @@
         let last = 0, raf = 0;
         const loop = (t) => {
             raf = requestAnimationFrame(loop);
-            if (t - last < 33) return;      // ~30 frames a second is plenty for slow light
+            if (t - last < 33) return;      // ~30 frames a second is plenty for a slow turn
             last = t;
             draw(t);
         };
