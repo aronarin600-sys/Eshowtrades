@@ -160,7 +160,6 @@ const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduc
 // scrolling also spins them a little, and they lean toward the pointer.
 function initBackground3D() {
     if (REDUCED_MOTION) return;
-    if (window.ESHOW_NO_SHAPES) return;   // trial in bg-anim.js: no floating shapes
     const canvas = document.createElement("canvas");
     canvas.className = "bg3d";
     canvas.setAttribute("aria-hidden", "true");
@@ -721,8 +720,7 @@ function initMobileStarfield() {
     const DEPTH = 1000;
     const SIZE = phone ? 1 : 0.8;        // PC stars a little smaller
     const GLOW = phone ? 1 : 0.7;        // and dimmer, so they never compete with the content
-    const TINTS = (Array.isArray(window.ESHOW_STAR_TINTS) && window.ESHOW_STAR_TINTS.length === 4) ? window.ESHOW_STAR_TINTS   // trial colours from bg-anim.js
-        : ["255,255,255", "214,226,255", "190,205,255", "255,240,214"]; // white, ice, blue, warm
+    const TINTS = ["255,255,255", "214,226,255", "190,205,255", "255,240,214"]; // white, ice, blue, warm
     let W = 0, H = 0, stars = [], shooting = null, nextShoot = phone ? 0 : 5000;
     let speed = phone ? 0.18 : 0.09, boost = 0, lastY = window.scrollY, raf = 0, running = true;
     let mx = 0, my = 0, tmx = 0, tmy = 0; // smoothed mouse position (PC parallax)
