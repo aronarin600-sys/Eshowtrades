@@ -4911,61 +4911,18 @@ section.stats-section { position: relative; overflow: hidden; padding: clamp(56p
 
 /* ==========================================================================
    TRADING JOURNAL button (Home, under Explore Mentorship) — admins only
-   A dark glass pill with a slowly turning teal → blue → gold border and a soft breathing glow.
+   Same style as Explore Mentorship, a little smaller. Pressing it: the button squeezes in,
+   a gold ring bursts outward and a light sweep runs across, then the journal opens.
    ========================================================================== */
 .hero-journal { display: flex; justify-content: center; }
-.hero-journal .journal-cta { margin-top: 16px; }
-.journal-cta {
-    --jc-a: 0deg;
-    position: relative;
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 12px 24px 12px 14px;
-    border-radius: 999px;
-    color: #eaf7ff;
-    font-weight: 700; font-size: 0.86rem; letter-spacing: 0.6px; text-transform: uppercase;
-    text-decoration: none;
-    background:
-        linear-gradient(180deg, rgba(20, 24, 34, 0.96), rgba(10, 12, 18, 0.96)) padding-box,
-        conic-gradient(from var(--jc-a), #00e0c3, #0a57ff, #d4af37, #00e0c3) border-box;
-    border: 2px solid transparent;
-    box-shadow: 0 0 0 rgba(0, 224, 195, 0), 0 6px 18px rgba(0, 0, 0, 0.35);
-    animation: jcSpin 4s linear infinite, jcBreath 2.8s ease-in-out infinite;
-    isolation: isolate;
-    overflow: hidden;
+.hero-journal .journal-btn { margin-top: 14px; padding: 9px 20px; font-size: 0.76rem; }
+.journal-btn.jb-press { animation: jbSqueeze 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.journal-btn.jb-press::before { left: 130%; transition: left 0.45s ease-out; }
+.jb-ring {
+    position: fixed; pointer-events: none; z-index: 50;
+    border: 2px solid var(--gold-primary, #d4af37); border-radius: 999px;
+    animation: jbRing 0.55s ease-out forwards;
 }
-.journal-cta::after {                     /* glass shine on top */
-    content: ""; position: absolute; left: 6px; right: 6px; top: 2px; height: 45%;
-    border-radius: 999px 999px 40% 40%;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-    pointer-events: none; z-index: -1;
-}
-.journal-cta .jc-ic {
-    width: 30px; height: 30px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: linear-gradient(135deg, #00e0c3, #0a57ff);
-    color: #fff; flex: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-.journal-cta .jc-ic svg { width: 16px; height: 16px; animation: jcPen 2.8s ease-in-out infinite; transform-origin: 30% 80%; }
-.journal-cta small {
-    font-size: 0.62rem; font-weight: 700; letter-spacing: 1px;
-    color: #00e0c3; border: 1px solid rgba(0, 224, 195, 0.45); border-radius: 999px; padding: 1px 7px; margin-left: 2px;
-}
-.journal-cta:hover { transform: translateY(-2px); animation-duration: 1.6s, 2.8s; }
-.journal-cta:focus-visible { outline: 3px solid #00e0c3; outline-offset: 3px; }
-@property --jc-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes jcSpin { to { --jc-a: 360deg; } }
-@keyframes jcBreath {
-    0%, 100% { box-shadow: 0 0 0 rgba(0, 224, 195, 0), 0 6px 18px rgba(0, 0, 0, 0.35); }
-    50% { box-shadow: 0 0 22px rgba(0, 224, 195, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35); }
-}
-@keyframes jcPen { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-14deg); } 86% { transform: rotate(8deg); } }
-:root[data-theme="light"] .journal-cta {
-    color: #0f172a;
-    background:
-        linear-gradient(180deg, #ffffff, #f3f6fb) padding-box,
-        conic-gradient(from var(--jc-a), #00e0c3, #0a57ff, #d4af37, #00e0c3) border-box;
-}
-@media (prefers-reduced-motion: reduce) {
-    .journal-cta, .journal-cta .jc-ic svg { animation: none; }
-}
+@keyframes jbSqueeze { 0% { transform: scale(1); } 35% { transform: scale(0.9); } 100% { transform: scale(1); } }
+@keyframes jbRing { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.45, 1.9); } }
+@media (prefers-reduced-motion: reduce) { .journal-btn.jb-press, .jb-ring { animation: none; } }
