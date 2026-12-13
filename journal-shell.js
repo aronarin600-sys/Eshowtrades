@@ -42,7 +42,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- 1) icon row ----------
-  var rail = '<a class="jlogo" href="index.html" aria-label="Eshow Trades home"><img src="eshow-mark.svg" alt="" width="34" height="34"></a>' +
+  var rail = '<a class="jlogo" href="index.html" aria-label="Eshow Trades home"><img src="eshow-logo.png" alt="" width="34" height="34"></a>' +
     RAIL.map(function (r) { return '<a class="jrail-btn" href="#' + r[0] + '" data-v="' + r[0] + '" data-rail="' + r[0] + '" data-tip="' + r[1] + '" aria-label="' + r[1] + '">' + ic(r[2]) + "</a>"; }).join("") +
     '<div class="jrail-bottom">' +
       '<a class="jrail-btn" href="index.html" data-tip="Back to website" aria-label="Back to website">' + ic("house") + "</a>" +
