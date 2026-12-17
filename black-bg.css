@@ -1,0 +1,21 @@
+/* ==========================================================================
+   BLACK BACKGROUND (no yellow glow behind the website)
+   Removes the soft gold lights behind the page. The moving stars and shapes stay.
+   To UNDO: delete the line  <link rel="stylesheet" href="black-bg.css">  from the pages
+   (or delete this file). Nothing else depends on it.
+   ========================================================================== */
+
+/* home page top: the two gold light spots (the blue one stays) */
+.hero-orb.o1,
+.hero-orb.o3 { display: none; }
+
+/* Mentorship section: gold glow behind the cards */
+#mentorship .mx-glow { display: none; }
+
+/* phones: the moving light while scrolling, gold part removed (blue stays) */
+@media (max-width: 768px) {
+    body::before {
+        background:
+            radial-gradient(50% 30% at calc(85% - var(--scroll-p, 0) * 70%) calc(92% - var(--scroll-p, 0) * 60%), rgba(111, 143, 216, 0.11), transparent 70%);
+    }
+}
