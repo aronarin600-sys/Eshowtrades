@@ -5,24 +5,12 @@
 (function () {
     "use strict";
 
-    function addBrandStrip() {
-        var old = document.querySelector(".hero-marquee");
-        if (!old || document.querySelector(".hero-marquee2")) return;
-        var item = '<span class="marquee-item">Eshow Trades</span>';
-        var group = new Array(9).join(item);
-        var strip = document.createElement("div");
-        strip.className = "hero-marquee2";
-        strip.setAttribute("aria-hidden", "true");
-        strip.innerHTML = '<div class="marquee-track"><div class="marquee-group">' + group +
-            '</div><div class="marquee-group">' + group + "</div></div>";
-        old.parentNode.insertBefore(strip, old);
-    }
-
     function addMentorshipPress() {
         var b = document.querySelector('.hero-cta a[href="#mentorship"]');
         var target = document.getElementById("mentorship");
         if (!b || !target) return;
         b.classList.add("mx-explore");
+        if (!b.querySelector(".mx-arrow")) b.insertAdjacentHTML("beforeend", '<span class="mx-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>');
         b.addEventListener("click", function (e) {
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
             e.preventDefault();
@@ -42,7 +30,7 @@
         });
     }
 
-    function init() { addBrandStrip(); addMentorshipPress(); }
+    function init() { addMentorshipPress(); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
 })();
