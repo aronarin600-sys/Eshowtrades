@@ -1,0 +1,29 @@
+/* ==========================================================================
+   PC BACKGROUND = PHONE BACKGROUND (loaded by pc-space.js — delete that line to undo)
+   Computers, dark theme: the same star field, black space and soft silver shapes as phones.
+   ========================================================================== */
+@media (min-width: 769px) {
+    :root:not([data-theme="light"]) .starfield {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -3;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 1.6s ease;
+        /* black space with only a faint hint of nebula colour (same as phones) */
+        background:
+            radial-gradient(70% 38% at 18% 22%, rgba(86, 92, 210, 0.07), transparent 70%),
+            radial-gradient(60% 34% at 88% 68%, rgba(38, 112, 214, 0.06), transparent 70%),
+            radial-gradient(45% 26% at 62% 6%, rgba(150, 86, 214, 0.04), transparent 72%),
+            #030406;
+    }
+    :root:not([data-theme="light"]) .starfield.is-ready { opacity: 1; }
+    /* the floating shapes: calmer, like on phones */
+    :root:not([data-theme="light"]) .bg3d.is-ready { opacity: 0.55; }
+}
+@media (min-width: 769px) and (prefers-reduced-motion: reduce) {
+    :root:not([data-theme="light"]) .starfield { opacity: 1; transition: none; }
+}

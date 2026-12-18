@@ -216,7 +216,7 @@ function initBackground3D() {
     const readColors = () => {
         const light = document.documentElement.getAttribute("data-theme") === "light";
         // phones in the dark theme: quiet silver shapes instead of gold (no gold haze)
-        const phoneDark = !light && window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+        const phoneDark = !light && !!(window.ESHOW_PC_SPACE || (window.matchMedia && window.matchMedia("(max-width: 768px)").matches));
         colors = {
             gold: phoneDark ? "#9aa3b5" : (cssVar("--gold-primary") || "#d4af37"),
             accent: phoneDark ? "#7d8aa8" : (cssVar("--accent") || "#8b5cf6"),
@@ -706,7 +706,8 @@ function initMobileChapters() {
 function initMobileStarfield() {
     // phones: full star field. PC: a calmer version (fewer, smaller, dimmer, slower,
     // with a gentle mouse parallax) layered behind the existing background shapes.
-    const phone = !!(window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
+    // pc-space.js can switch the PC to the full phone version (window.ESHOW_PC_SPACE)
+    const phone = !!(window.ESHOW_PC_SPACE || (window.matchMedia && window.matchMedia("(max-width: 768px)").matches));
     const canvas = document.createElement("canvas");
     canvas.className = "starfield" + (phone ? "" : " starfield-pc");
     canvas.setAttribute("aria-hidden", "true");
