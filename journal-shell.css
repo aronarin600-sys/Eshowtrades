@@ -154,6 +154,20 @@ body { background: var(--sh-page); overflow: hidden; }
   .jrow4-r { flex-wrap: wrap; gap: 8px 14px; }
   .jrow4-r #sync { white-space: normal; }
 }
+/* phones: Day View cards and Reports shrink to the screen instead of running off the right edge */
+@media (max-width: 760px) {
+  .app.jshell .view, .app.jshell .view .card, .app.jshell #journalList > .card { min-width: 0; max-width: 100%; }
+  .app.jshell .rep { grid-template-columns: minmax(0, 1fr); }
+  .app.jshell .repmain { min-width: 0; padding: 16px 12px; }
+  .app.jshell .sgrid, .app.jshell .top3, .app.jshell .sesbest { grid-template-columns: minmax(0, 1fr); }
+  .app.jshell .sgrid > div, .app.jshell .srow { min-width: 0; }
+  .app.jshell .sesrep { overflow-x: auto; }
+  .app.jshell #journalList td { white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  /* small phones: hide the R and Edit columns in Day View (tap a trade to edit it) */
+  .app.jshell #journalList tr.clickable td:nth-child(5), .app.jshell #journalList tr.clickable td:nth-child(7) { display: none; }
+}
 
 /* Coming soon pages replace the journal content while they are open */
 #v-soon { display: none; }
