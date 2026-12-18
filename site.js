@@ -896,7 +896,7 @@ async function initStatCounters() {
         const dur = 1700;
         const t0 = performance.now();
         const step = (t) => {
-            const p = Math.min(1, (t - t0) / dur);
+            const p = Math.max(0, Math.min(1, (t - t0) / dur));   // never below 0 (no negative flash)
             show(el, target * (1 - Math.pow(1 - p, 3)));
             if (p < 1) requestAnimationFrame(step);
             else { show(el, target); el.classList.add("stat-done"); }

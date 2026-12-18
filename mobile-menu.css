@@ -1,0 +1,35 @@
+/* ==========================================================================
+   PHONE MENU (☰) — neat layout, phones only (768px wide or less)
+   Page links stay as they are. Under them (admins only):
+   Journal + Admin Portal side by side, same size; Light / dark theme full width below.
+   To UNDO: delete the line  <link rel="stylesheet" href="mobile-menu.css">  from the pages
+   (or delete this file). Nothing else depends on it.
+   ========================================================================== */
+@media (max-width: 768px) {
+    .nav-links {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 10px;
+        align-items: stretch;
+    }
+    /* page links: one full row each, as before */
+    .nav-links > a:not(.btn) { grid-column: 1 / -1; justify-self: start; }
+
+    /* Journal + Admin Portal: two equal buttons on one row */
+    .nav-links > a.btn[data-admin-only]:not([hidden]) {
+        display: inline-flex;
+        width: 100%;
+        height: 44px;
+        min-height: 44px;
+        margin-top: 4px;
+        padding: 0 12px !important;
+        font-size: 0.76rem !important;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+    }
+
+    /* Light / dark theme: full-width row under the two buttons */
+    .nav-links .icon-btn.in-menu { grid-column: 1 / -1; }
+}
