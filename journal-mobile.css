@@ -1,0 +1,95 @@
+/* ==========================================================================
+   TRADING JOURNAL — PHONE LOOK (screens 560px wide or less only)
+   Computers and tablets are not touched.
+   - top bar: one neat row of round "bubble" icon buttons
+   - calendar: compact day boxes, P&L sized to fit
+   To UNDO: delete the line  <link rel="stylesheet" href="journal-mobile.css">  from journal.html
+   ========================================================================== */
+@media (max-width: 560px) {
+
+  /* ---------- top bar: title on top, one row of bubbles under it ---------- */
+  .app.jshell .jtop { padding: 10px 12px 10px; gap: 8px; min-height: 0; }
+  .app.jshell .jtop h1 { font-size: 18px; width: 100%; }
+  .app.jshell .jtools { width: 100%; margin-left: 0; gap: 0; flex-wrap: nowrap; justify-content: space-between; }
+  .app.jshell .jgroup { display: contents; }               /* Filters, Date range, Account become separate bubbles */
+  .app.jshell .jgroup .jdrop { flex: 0 0 auto; min-width: 0; }
+
+  /* every control is the same round bubble */
+  .app.jshell .jtools .jctl,
+  .app.jshell .jtools .jai,
+  .app.jshell .jgroup .jg,
+  .app.jshell .jacct-empty {
+    width: 36px; height: 36px; min-width: 36px; padding: 0; margin: 0;
+    border-radius: 50%;
+    justify-content: center; gap: 0;
+    font-size: 0;                                          /* icon only, no words */
+    border: 1px solid var(--sh-ctl-line);
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.5) 34%, rgba(255, 255, 255, 0) 68%),
+      var(--sh-ctl);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      inset 0 -3px 6px rgba(15, 23, 42, 0.07),
+      0 2px 6px rgba(15, 23, 42, 0.1);
+    color: var(--sh-ctl-text);
+  }
+  .app.jshell .jtools .jctl svg, .app.jshell .jtools .jai svg { width: 16px; height: 16px; }
+  .app.jshell .jtools .jchev, .app.jshell .jgroup .jg span { display: none; }
+
+  /* $ / % : just the coloured dot inside the bubble */
+  .app.jshell .jpillunit b { width: 22px; height: 22px; font-size: 12px; }
+
+  /* Account: wallet icon in the middle, the picker still opens on tap */
+  .app.jshell .jacct select.jg { color: transparent; padding: 0; text-indent: -999px; }
+  .app.jshell .jacct select.jg option { color: var(--sh-ctl-text); }
+  .app.jshell .jacct-ic { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .app.jshell .jacct-chev { display: none; }
+
+  /* Ask Eshow AI keeps its purple colour */
+  .app.jshell .jtools .jai { color: var(--dash-accent); border-color: var(--dash-accent); }
+
+  /* dark mode bubbles: softer shine */
+  html[data-dash="dark"] .app.jshell .jtools .jctl,
+  html[data-dash="dark"] .app.jshell .jtools .jai,
+  html[data-dash="dark"] .app.jshell .jgroup .jg,
+  html[data-dash="dark"] .app.jshell .jacct-empty {
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.2) 0, rgba(255, 255, 255, 0.06) 36%, rgba(255, 255, 255, 0) 68%),
+      var(--sh-ctl);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -3px 6px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  /* hover labels are not needed on phones */
+  .app.jshell .jtools [data-tip]:hover::after { display: none; }
+
+  /* pop-up menus open full width under the bubbles (never off the screen) */
+  .app.jshell .jfilter, .app.jshell .jrange, .app.jshell .jdl .dlmenu {
+    position: fixed; top: 104px; left: 64px; right: 8px; width: auto; max-height: calc(100vh - 120px); overflow-y: auto;
+  }
+
+  /* ---------- page spacing ---------- */
+  .app.jshell .wrap { padding: 0 10px 16px; }
+
+  /* ---------- calendar: compact boxes, P&L fits ---------- */
+  .app.jshell .cal { gap: 3px; }
+  .app.jshell .dn { font-size: 9.5px; padding: 4px 0; border-radius: 5px; letter-spacing: 0.2px; }
+  .app.jshell .day {
+    height: 46px; padding: 2px; border-radius: 7px;
+    justify-content: flex-end; align-items: center;
+  }
+  .app.jshell .day .n { top: 3px; right: 4px; left: auto; font-size: 9px; line-height: 1; }
+  .app.jshell .day .v {
+    font-size: 9.5px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.1;
+    margin: 0 0 5px; width: 100%; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: clip;
+  }
+  .app.jshell .day .t, .app.jshell .day .s { display: none; }
+  .app.jshell .day.today-cell { box-shadow: inset 0 0 0 1.5px var(--accent2); }
+
+  /* week results: small tiles, three per row */
+  .app.jshell .weeks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding-top: 6px; }
+  .app.jshell .wk { height: auto; padding: 7px 8px; border-radius: 8px; }
+  .app.jshell .wk .l { font-size: 10px; }
+  .app.jshell .wk .a { font-size: 12.5px; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app.jshell .wk .d { font-size: 9px; padding: 1px 5px; }
+}
