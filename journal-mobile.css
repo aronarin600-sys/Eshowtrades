@@ -70,20 +70,45 @@
   /* ---------- page spacing ---------- */
   .app.jshell .wrap { padding: 0 10px 16px; }
 
-  /* ---------- calendar: compact boxes, P&L fits ---------- */
+  /* ---------- phones get their own simpler journal: no "SOON" pages ---------- */
+  .app.jshell .jnav a[data-v="notebook"], .app.jshell .jnav a[data-v="strategies"],
+  .app.jshell .jnav a[data-v="replay"], .app.jshell .jnav a[data-v="progress"], .app.jshell .jnav a[data-v="resources"],
+  .app.jshell .jnav .jdivider,
+  .app.jshell .jrail-btn[data-rail="backtesting"], .app.jshell .jrail-btn[data-rail="mentor"], .app.jshell .jrail-btn[data-rail="university"] { display: none; }
+
+  /* ---------- dashboard: one column, the calendar is the first thing you see ---------- */
+  .app.jshell #v-dash.on { display: flex; flex-direction: column; }
+  .app.jshell #v-dash .row4 { display: contents; }
+  .app.jshell #v-dash .hello { order: 0; }
+  .app.jshell #v-dash .jcalcard { order: 1; margin-bottom: 12px; padding: 12px 8px 10px; }
+  .app.jshell #v-dash .widgets { order: 2; }
+  .app.jshell #v-dash .row3 { order: 3; }
+  .app.jshell #v-dash .row4 > .card.rt { order: 4; margin-bottom: 12px; }
+
+  .app.jshell .calhead { margin-bottom: 10px; padding: 0 4px; }
+  .app.jshell .calnav span#mlabel { font-size: 15px; font-weight: 700; }
+  .app.jshell .mstats { width: 100%; font-size: 11px; }
+
+  /* ---------- calendar: tall boxes with P&L, trades and win % in small letters ---------- */
   .app.jshell .cal { gap: 3px; }
   .app.jshell .dn { font-size: 9.5px; padding: 4px 0; border-radius: 5px; letter-spacing: 0.2px; }
   .app.jshell .day {
-    height: 46px; padding: 2px; border-radius: 7px;
-    justify-content: flex-end; align-items: center;
+    height: 78px; padding: 16px 1px 4px; border-radius: 7px;
+    justify-content: center; align-items: center; gap: 1px;
   }
-  .app.jshell .day .n { top: 3px; right: 4px; left: auto; font-size: 9px; line-height: 1; }
+  .app.jshell .day[data-k] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .app.jshell .day[data-k]:active { transform: scale(0.96); }
+  .app.jshell .day .n { top: 4px; right: 5px; left: auto; font-size: 9px; line-height: 1; }
   .app.jshell .day .v {
-    font-size: 9.5px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.1;
-    margin: 0 0 5px; width: 100%; text-align: center;
+    font-size: 9.5px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.15;
+    margin: 0; width: 100%; text-align: center;
     white-space: nowrap; overflow: hidden; text-overflow: clip;
   }
-  .app.jshell .day .t, .app.jshell .day .s { display: none; }
+  .app.jshell .day .t, .app.jshell .day .s {
+    display: block; font-size: 8px; line-height: 1.2; letter-spacing: -0.1px;
+    white-space: nowrap; overflow: hidden; text-overflow: clip;
+  }
+  .app.jshell .day .sr { display: none; }                 /* R is shown in the tap pop-up instead */
   .app.jshell .day.today-cell { box-shadow: inset 0 0 0 1.5px var(--accent2); }
 
   /* week results: small tiles, three per row */
@@ -92,4 +117,47 @@
   .app.jshell .wk .l { font-size: 10px; }
   .app.jshell .wk .a { font-size: 12.5px; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .app.jshell .wk .d { font-size: 9px; padding: 1px 5px; }
+
+  /* ---------- tap a day: pop-up from the bottom with that day's trades ---------- */
+  body.jsheet-open { overflow: hidden; }
+  .ds-wrap { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; }
+  .ds-back { position: absolute; inset: 0; background: rgba(10, 12, 20, 0.5); }
+  .ds-panel {
+    position: relative; width: 100%; max-height: 86vh; overflow-y: auto;
+    background: var(--card); color: var(--text);
+    border-radius: 18px 18px 0 0; padding: 8px 14px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+    animation: dsUp 0.22s ease-out;
+  }
+  @keyframes dsUp { from { transform: translateY(100%); } to { transform: none; } }
+  .ds-grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 10px; }
+  .ds-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .ds-head small { font-size: 11px; color: var(--muted); }
+  .ds-head h3 { margin: 2px 0 0; font-size: 17px; }
+  .ds-x { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--card2); color: var(--text2); font-size: 13px; cursor: pointer; }
+  .ds-net { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); margin-bottom: 10px; }
+  .ds-net span { font-size: 12px; color: var(--text2); font-weight: 600; }
+  .ds-net b { font-size: 20px; }
+  .ds-net.win { background: var(--greenbg); border-color: var(--greenbd); } .ds-net.win b { color: var(--green); }
+  .ds-net.loss { background: var(--redbg); border-color: var(--redbd); } .ds-net.loss b { color: var(--red); }
+  .ds-net.be { background: var(--accent-soft); border-color: var(--accent-line); }
+  .ds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+  .ds-stat { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line2); min-width: 0; }
+  .ds-stat span { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .ds-stat b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ds-sub { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); margin: 0 2px 6px; }
+  .ds-list { display: grid; gap: 6px; }
+  .ds-trade { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .ds-trade:active { background: var(--card2); }
+  .ds-l, .ds-r { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ds-r { align-items: flex-end; flex-shrink: 0; }
+  .ds-l b { font-size: 13.5px; }
+  .ds-l small { font-size: 11px; color: var(--muted); }
+  .ds-r b { font-size: 13.5px; }
+  .ds-tag { font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 10px; }
+  .ds-tag.win { background: var(--greenbg); color: var(--green); }
+  .ds-tag.loss { background: var(--redbg); color: var(--red); }
+  .ds-tag.be { background: var(--accent-soft); color: var(--accent); }
+  .ds-panel .pos { color: var(--green); } .ds-panel .neg { color: var(--red); }
 }
+@media (max-width: 560px) and (prefers-reduced-motion: reduce) { .ds-panel { animation: none; } }

@@ -491,7 +491,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--card2)}
               <table class="rtable"><thead><tr><th>Close Date</th><th>Symbol</th><th>Net P&amp;L</th></tr></thead><tbody id="recent"></tbody></table>
               <a class="more" id="viewmore" href="#trades">View More</a>
             </div>
-            <div class="card">
+            <div class="card jcalcard">
               <div class="calhead">
                 <div class="calnav">
                   <button id="prev" type="button" aria-label="Previous month">&#8249;</button><button class="today" id="todayBtn" type="button">TODAY</button><button id="next" type="button" aria-label="Next month">&#8250;</button><span id="mlabel"></span>
@@ -1153,13 +1153,51 @@ function cal() {
     if (o) wk[w].keys.push(key(d));
     const c = o ? ({ win: "w", loss: "l", be: "b" })[dayRes(o)] : "";
     const t = key(d) === today ? " today-cell" : "";
-    h += `<div class="day ${c}${t}"><span class="n">${d}</span>${o ? `<div class="v ${cls(o.pnl)}">${shortU(dayV(key(d)))}</div><div class="t">${o.n} trade${o.n > 1 ? "s" : ""}</div><div class="s">${o.rN ? o.r.toFixed(2) + "R, " : ""}${(o.w / o.n * 100).toFixed(1)}%</div>` : ""}</div>`;
+    h += `<div class="day ${c}${t}"${o ? ` data-k="${key(d)}"` : ""}><span class="n">${d}</span>${o ? `<div class="v ${cls(o.pnl)}">${shortU(dayV(key(d)))}</div><div class="t">${o.n} trade${o.n > 1 ? "s" : ""}</div><div class="s">${o.rN ? `<i class="sr">${o.r.toFixed(2)}R, </i>` : ""}${(o.w / o.n * 100).toFixed(1)}%</div>` : ""}</div>`;
   }
   const cells = first + nd, rest = (7 - cells % 7) % 7;
   for (let d = 1; d <= rest; d++) h += `<div class="day x"><span class="n">${d}</span></div>`;
   $id("cal").innerHTML = h;
   $id("weeks").innerHTML = wk.map((w, i) => { const v = aggDays(w.keys), n = w.keys.length; return `<div class="wk"><span class="l">Week ${i + 1}</span><span class="a ${cls(v)}">${fmtU(v)}</span><span class="d ${n ? "on" : ""}">${n} day${n === 1 ? "" : "s"}</span></div>`; }).join("");
 }
+/* ---------- phones: tap a day in the calendar to see that day's trades (styles in journal-mobile.css) ---------- */
+const phoneQ = window.matchMedia("(max-width: 560px)");
+function closeDaySheet() { const el = $id("daySheet"); if (el) el.remove(); document.body.classList.remove("jsheet-open"); }
+function openDaySheet(k) {
+  const o = D[k]; if (!o) return;
+  closeDaySheet();
+  const v = dayV(k), wr = o.n ? Math.round(o.w / o.n * 100) : 0;
+  const vals = o.list.map(tv), best = Math.max(...vals), worst = Math.min(...vals);
+  const stat = (l, val, c) => `<div class="ds-stat"><span>${l}</span><b class="${c || ""}">${val}</b></div>`;
+  const resName = { win: "Win", loss: "Loss", be: "Break-even" };
+  const rows = o.list.map((t) => `<button type="button" class="ds-trade" data-edit="${esc(t.id)}">
+      <span class="ds-l"><b>${esc(t.sym)}</b><small>${t.close.slice(11, 16)} · ${t.side === "Buy" ? "Buy" : "Sell"}${t.r !== null && t.r !== undefined ? " · " + rTxt(t.r) : ""}</small></span>
+      <span class="ds-r"><b class="${cls(tv(t))}">${fmtU(tv(t))}</b><small class="ds-tag ${resOf(t)}">${resName[resOf(t)]}</small></span></button>`).join("");
+  const el = document.createElement("div");
+  el.id = "daySheet"; el.className = "ds-wrap";
+  el.innerHTML = `<div class="ds-back" data-ds-close></div>
+    <div class="ds-panel" role="dialog" aria-modal="true" aria-label="Trades on ${parseD(k).toDateString()}">
+      <div class="ds-grab" aria-hidden="true"></div>
+      <div class="ds-head"><div><small>${parseD(k).toLocaleDateString("en-US", { weekday: "long" })}</small><h3>${parseD(k).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</h3></div>
+        <button type="button" class="ds-x" data-ds-close aria-label="Close">&#10005;</button></div>
+      <div class="ds-net ${dayRes(o)}"><span>Net P&amp;L</span><b>${fmtU(v)}</b></div>
+      <div class="ds-grid">
+        ${stat("Trades", o.n)}${stat("Win rate", wr + "%")}${stat("Winners", o.w, "pos")}${stat("Losers", o.l, "neg")}
+        ${stat("Best trade", fmtU(best), cls(best))}${stat("Worst trade", fmtU(worst), cls(worst))}
+        ${o.rN ? stat("Total R", (o.r > 0 ? "+" : "") + o.r.toFixed(2) + "R", cls(o.r)) : ""}${o.b ? stat("Break-even", o.b) : ""}
+      </div>
+      <div class="ds-sub">Trades</div>
+      <div class="ds-list">${rows}</div>
+    </div>`;
+  document.body.appendChild(el); document.body.classList.add("jsheet-open");
+  el.querySelector(".ds-x").focus();
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-ds-close]") || e.target.closest("#daySheet [data-edit]")) { closeDaySheet(); return; }
+  const d = e.target.closest("#cal .day[data-k]");
+  if (d && phoneQ.matches) openDaySheet(d.dataset.k);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $id("daySheet")) closeDaySheet(); });
 $id("prev").onclick = () => { cur.setMonth(cur.getMonth() - 1); cal(); };
 $id("next").onclick = () => { cur.setMonth(cur.getMonth() + 1); cal(); };
 $id("todayBtn").onclick = () => { const t = new Date(); cur = new Date(t.getFullYear(), t.getMonth(), 1); cal(); };
