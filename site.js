@@ -9,14 +9,14 @@
 // Mobile Nav Toggle
 const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 const navLinks = document.getElementById("navLinks");
-mobileMenuBtn.addEventListener("click", () => {
+mobileMenuBtn?.addEventListener("click", () => {
     const open = navLinks.classList.toggle("active");
     mobileMenuBtn.setAttribute("aria-expanded", String(open));
     mobileMenuBtn.textContent = open ? "✕" : "☰";
 });
 // Escape closes the mobile menu and returns focus to the menu button
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && navLinks.classList.contains("active")) { closeMobileNav(); mobileMenuBtn.focus(); }
+    if (e.key === "Escape" && navLinks?.classList.contains("active")) { closeMobileNav(); mobileMenuBtn.focus(); }
 });
 function closeMobileNav() {
     navLinks.classList.remove("active");
@@ -24,7 +24,7 @@ function closeMobileNav() {
     mobileMenuBtn.textContent = "☰";
 }
 document.addEventListener("click", (e) => {
-    if (navLinks.classList.contains("active") && !navLinks.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+    if (navLinks?.classList.contains("active") && !navLinks.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
         closeMobileNav();
     }
 });
@@ -37,6 +37,26 @@ function cssVar(name) {
 // ==========================================
 // THEME TOGGLE, HEADER STATE, SCROLL PROGRESS, ACTIVE NAV
 // ==========================================
+function initScrollProgress() {
+    // Header shadow + scroll progress (rAF-throttled)
+    const header = document.getElementById("siteHeader");
+    const bar = document.getElementById("scrollProgress");
+    let ticking = false;
+    const onScroll = () => {
+        const y = window.scrollY;
+        header?.classList.toggle("scrolled", y > 8);
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const p = max > 0 ? Math.min(1, y / max) : 0;
+        bar.style.transform = `scaleX(${p})`;
+        document.documentElement.style.setProperty("--scroll-p", p.toFixed(4)); // drifting light on phones
+        ticking = false;
+    };
+    window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    }, { passive: true });
+    onScroll();
+}
+
 function initSiteChrome() {
     const root = document.documentElement;
     const toggle = document.getElementById("themeToggle");
@@ -59,23 +79,7 @@ function initSiteChrome() {
         if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
     }
 
-    // Header shadow + scroll progress (rAF-throttled)
-    const header = document.getElementById("siteHeader");
-    const bar = document.getElementById("scrollProgress");
-    let ticking = false;
-    const onScroll = () => {
-        const y = window.scrollY;
-        header.classList.toggle("scrolled", y > 8);
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const p = max > 0 ? Math.min(1, y / max) : 0;
-        bar.style.transform = `scaleX(${p})`;
-        document.documentElement.style.setProperty("--scroll-p", p.toFixed(4)); // drifting light on phones
-        ticking = false;
-    };
-    window.addEventListener("scroll", () => {
-        if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-    }, { passive: true });
-    onScroll();
+    initScrollProgress();
 
     // Highlight the current page's nav link. On the home page, follow the section in view.
     const page = document.body.getAttribute("data-page");
@@ -302,7 +306,7 @@ function initBackground3D() {
 // Cards lean toward the pointer in 3D (mouse/trackpad only, not touch)
 function initCardTilt(root) {
     if (REDUCED_MOTION || !(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
-    const sel = ".card, .metric-card, .review-card, .mentorship-card-feature, .contact-info-card";
+    const sel = ".card, .metric-card, .review-card, .mentorship-card-feature, .contact-info-card, .program figure";
     (root || document).querySelectorAll(sel).forEach(el => {
         if (el.dataset.tilt) return;
         el.dataset.tilt = "1";
@@ -942,6 +946,14 @@ function initMobileMenuPlacement() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+    if (document.body.dataset.page === "mentorship") {
+        initScrollProgress();
+        initMobileStarfield();
+        initBackground3D();
+        initCardTilt();
+        initButtonPop();
+        return;
+    }
     initMobileMenuPlacement();
     initStatCounters();
     initLiveSessions();
