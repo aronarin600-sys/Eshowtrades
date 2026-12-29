@@ -54,6 +54,9 @@
     <link rel="stylesheet" href="black-bg.css"><!-- black background, no yellow glow; delete this line to undo -->
     <link rel="stylesheet" href="mobile-menu.css"><!-- neat phone menu; delete this line to undo -->
     <link rel="stylesheet" href="hero-extras.css"><!-- Explore Mentorship press effect; delete this line and hero-extras.js to undo -->
+    <link rel="stylesheet" href="programs.css">
+    <link rel="stylesheet" href="program-scenes.css">
+    <script defer src="program-scenes.js"></script>
 </head>
 <body data-page="home">
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -328,57 +331,32 @@
         <!-- ======================================================== -->
         <!-- MENTORSHIP SECTION -->
         <!-- ======================================================== -->
-        <section id="mentorship" class="mx-section">
-            <div class="mx-glow" aria-hidden="true"></div>
-            <div class="container">
-                <!-- Heading -->
-                <div class="mx-head fade-up">
-                    <span class="mx-label">Professional Guidance</span>
-                    <h2 class="mx-title">
-                        <span class="mx-title-line">Advanced Training</span>
-                        <span class="mx-title-line mx-gold">&amp; Mentorship</span>
-                    </h2>
-                    <p class="mx-sub">A more comprehensive approach to understanding the global gold market.</p>
-                    <span class="mx-rule" aria-hidden="true"></span>
+        <section id="mentorship" class="catalog">
+            <div class="catalog-inner">
+                <small>EshowTrades &nbsp; / &nbsp; Learning community</small>
+                <h2>Elevate your <em>trading experience</em></h2>
+                <div class="courses">
+                    <a class="course" href="mentorship.html" data-scene="training">
+                        <div class="studio" aria-hidden="true"></div>
+                        <h3>Advanced Mentorship</h3>
+                        <p>Elevate your trading expertise through daily live sessions, real-time market analysis and advanced execution strategies. Gain access to my personal trading methodology, professional risk management and one-on-one coaching.</p>
+                        <strong>Explore Mentorship <span aria-hidden="true">↗</span></strong>
+                    </a>
+                    <a class="course" href="private-mentorship.html" data-scene="private">
+                        <div class="studio" aria-hidden="true"></div>
+                        <h3>Exclusive <span style="white-space:nowrap">One-on-One</span> Mentorship</h3>
+                        <p>Work directly alongside me in an intensive trading collaboration designed for selected traders with substantial capital. Explore my complete trading framework with personalized development, hands-on guidance and dedicated support.</p>
+                        <strong>Explore Exclusive Mentorship <span aria-hidden="true">↗</span></strong>
+                    </a>
+                    <a class="course" href="vip-signals.html" data-scene="signals">
+                        <div class="studio" aria-hidden="true"></div>
+                        <h3>VIP Trading Signals</h3>
+                        <p>Go beyond conventional signals with premium trade setups, clearly defined targets, real-time trade breakdowns and strategic guidance, supported by personalized trade reviews and direct assistance.</p>
+                        <strong>Explore VIP Signals <span aria-hidden="true">↗</span></strong>
+                    </a>
                 </div>
-
-                <!-- Introduction -->
-                <div class="mx-intro fade-up">
-                    <p>Explore a comprehensive trading education environment focused on developing a deeper understanding of the global gold market through macroeconomic fundamentals, geopolitical developments and advanced market analysis.</p>
-                    <p>The program combines real-time market participation, practical trading execution and personalized guidance, emphasizing analytical precision, strategic decision-making and disciplined risk management.</p>
-                </div>
-
-                <!-- Main mentorship card -->
-                <article class="mx-card fade-up">
-                    <div class="mx-col mx-col-main">
-                        <span class="mx-kicker">Eshow Trades · Mentorship</span>
-                        <h3 class="mx-card-title">Advanced Mentorship Program</h3>
-                        <p class="mx-card-text">An advanced, execution-focused learning program designed to provide practical exposure to the gold market through comprehensive fundamental research, technical analysis and real-time trading sessions.</p>
-                        <a href="mentorship.html" class="mx-btn mx-btn-solid">Explore the Program <span aria-hidden="true">→</span></a>
-                        <a href="vip-signals.html" class="mx-btn mx-btn-outline" style="margin-top:12px;max-width:100%;white-space:normal;text-align:center">Explore VIP Signals <span aria-hidden="true">&rarr;</span></a>
-                        <a href="private-mentorship.html" class="mx-btn mx-btn-outline" style="margin-top:12px;max-width:100%;white-space:normal;text-align:center">Explore Private Mentorship <span aria-hidden="true">&rarr;</span></a>
-                    </div>
-                    <div class="mx-col mx-col-path">
-                        <span class="mx-kicker">Learning Path</span>
-                        <ol class="mx-steps">
-                            <li style="--s:0"><span class="mx-num">01</span><div><strong><i class="mx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/></svg></i>Foundations</strong><span>How the gold market works</span></div></li>
-                            <li style="--s:1"><span class="mx-num">02</span><div><strong><i class="mx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i>Fundamentals</strong><span>Macroeconomics &amp; global events</span></div></li>
-                            <li style="--s:2"><span class="mx-num">03</span><div><strong><i class="mx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16V9M7 9V6M12 14V5M17 17v-6"/><rect x="5.5" y="9" width="3" height="5" rx=".5"/><rect x="10.5" y="7" width="3" height="5" rx=".5"/><rect x="15.5" y="11" width="3" height="4" rx=".5"/></svg></i>Market Analysis</strong><span>Structure, levels &amp; price behaviour</span></div></li>
-                            <li style="--s:3"><span class="mx-num">04</span><div><strong><i class="mx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i>Risk &amp; Discipline</strong><span>Protecting capital, controlling emotion</span></div></li>
-                            <li class="mx-last" style="--s:4"><span class="mx-num">05</span><div><strong><i class="mx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg></i>Independent Thinking</strong><span>Building your own process</span></div></li>
-                        </ol>
-                    </div>
-                </article>
-
-                <!-- Invitation -->
-                <aside class="mx-invite fade-up">
-                    <div class="mx-invite-text">
-                        <h4>Interested in Advanced Mentorship?</h4>
-                        <p>Discover the methodology, educational framework and practical trading environment of the Eshow Trades Advanced Mentorship Program.</p>
-                        <p>Contact us directly for comprehensive program information, enrollment details and participation requirements.</p>
-                    </div>
-                    <a href="#contact" class="mx-btn mx-btn-outline">Contact Us <span aria-hidden="true">→</span></a>
-                </aside>
+                <div class="scene-note">Illustrative market data <button type="button" hidden>Pause animations</button></div>
+                <a href="#contact">Need help choosing? Contact us ↗</a>
             </div>
         </section>
 
