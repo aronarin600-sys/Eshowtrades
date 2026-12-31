@@ -223,30 +223,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* Account capital & balance */
-        .acct-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-        .acct-stat {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 8px;
-            padding: 12px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .acct-stat span { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
-        .acct-stat strong { font-size: 1.08rem; color: var(--text-main); white-space: nowrap; }
-        .acct-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-        .acct-form .form-group { flex: 1 1 240px; }
-        .pct-pos, .acct-stat strong.pct-pos { color: #10b981; font-weight: 700; }
-        .pct-neg, .acct-stat strong.pct-neg { color: #ef4444; font-weight: 700; }
-        .pct-flat, .acct-stat strong.pct-flat { color: var(--text-muted); font-weight: 700; }
-
         /* Forms */
         .form-grid {
             display: grid;
@@ -460,19 +436,13 @@
             .btn-sm { min-height: 40px; padding: 8px 12px; font-size: 0.82rem; }
             .form-grid { grid-template-columns: 1fr; gap: 14px; }
             input, select, textarea { font-size: 16px !important; }
-            .acct-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .acct-stat strong { font-size: 1rem; white-space: normal; overflow-wrap: anywhere; }
-            .acct-form { flex-direction: column; align-items: stretch; }
-            .acct-form .form-group { flex: none; }
-            #savePerfBtn, #saveReviewBtn, #saveFlowBtn, #saveCapitalBtn, #publicUsdToggleBtn, #perfShowToggleBtn { width: 100%; }
+            #saveReviewBtn, #publicUsdToggleBtn, #perfShowToggleBtn { width: 100%; }
             table { font-size: 0.84rem; }
             .auth-card { padding: 24px 18px; }
             .modal-overlay .modal-card { width: calc(100% - 24px); max-height: calc(100vh - 24px); overflow-y: auto; }
         }
         @media (max-width: 480px) {
             .brand-logo { font-size: 1.15rem; }
-            .acct-stats { grid-template-columns: 1fr 1fr; }
-            .acct-stat { padding: 10px 12px; }
         }
 
         .modal-overlay {
@@ -548,7 +518,7 @@
                 <div class="auth-icon">🛡️</div>
                 <h2 style="color: var(--gold-light); margin-bottom: 8px;">Administrator Sign-In</h2>
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 24px;">
-                    Protected access to daily performance tracking & community reviews.
+                    Manage community reviews, contact inquiries and website settings.
                 </p>
 
                 <form id="loginForm" style="display: flex; flex-direction: column; gap: 16px; text-align: left;">
@@ -580,271 +550,14 @@
 
             <!-- Navigation Tabs -->
             <div class="tabs">
-                <button class="tab-btn active" onclick="switchTab('tab-performance')">📊 Daily Performance
-                    Records</button>
-                <button class="tab-btn" onclick="switchTab('tab-reviews')">⭐ Mentorship Reviews<span id="pendingReviewBadge"></span></button>
+                <button class="tab-btn active" onclick="switchTab('tab-reviews')">⭐ Mentorship Reviews<span id="pendingReviewBadge"></span></button>
                 <button class="tab-btn" onclick="switchTab('tab-inquiries')">📬 Contact Inquiries (<span
                         id="inquiryCountBadge">0</span>)</button>
                 <button class="tab-btn" onclick="switchTab('tab-settings')">⚙️ Settings & SQL Guide</button>
             </div>
 
-            <!-- TAB 1: DAILY PERFORMANCE TRACKER -->
-            <div id="tab-performance" class="tab-content active">
-
-                <!-- Open the private trading journal (works on any device once signed in here) -->
-                <div class="card" id="journalOpenCard">
-                    <div class="card-header">
-                        <h3 class="card-title">Trading Journal</h3>
-                        <a class="btn btn-sm" href="journal.html" id="openJournalBtn">📓 Open Trading Journal</a>
-                    </div>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-                        Your journal is saved online. On any phone, tablet or computer, sign in here with the same email and password, then tap this button.
-                    </p>
-                </div>
-
-                <!-- Show / hide the whole Performance Tracker on the public website (site_settings.show_performance) -->
-                <div class="card" id="perfShowCard">
-                    <div class="card-header">
-                        <h3 class="card-title">Performance Tracker on Website</h3>
-                        <span id="perfShowStatus" style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">Checking…</span>
-                    </div>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
-                        While this is off, visitors do not see the Performance Tracker anywhere: no menu link, no Home page section,
-                        no performance page and no results data. Your records are kept and the journal keeps updating them. Turn it on when you are ready to show it.
-                    </p>
-                    <button class="btn btn-sm" id="perfShowToggleBtn" type="button" disabled>Loading…</button>
-                    <div id="perfShowHint" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 10px;"></div>
-                </div>
-
-                <!-- Public USD returns switch (enforced by the database: site_settings + get_published_performance) -->
-                <div class="card" id="publicUsdCard">
-                    <div class="card-header">
-                        <h3 class="card-title">Public USD Returns</h3>
-                        <span id="publicUsdStatus" style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">Checking…</span>
-                    </div>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
-                        Percentages are always shown to visitors. Turn this on to also show the daily USD profit/loss on the public website;
-                        turn it off to show percentages only. Your capital and balance are never shown to the public.
-                    </p>
-                    <button class="btn btn-sm" id="publicUsdToggleBtn" type="button" disabled>Loading…</button>
-                    <div id="publicUsdHint" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 10px;"></div>
-                </div>
-
-                <!-- Account capital & balance (admin-only; never public) -->
-                <div class="card" id="capitalCard">
-                    <div class="card-header">
-                        <h3 class="card-title">Account Capital &amp; Balance</h3>
-                        <span style="font-size: 0.82rem; color: var(--text-muted);">🔒 Private — capital and balance are never public</span>
-                    </div>
-
-                    <div class="acct-stats" id="acctStats">
-                        <div class="acct-stat"><span>Starting capital</span><strong id="acctCapital">—</strong></div>
-                        <div class="acct-stat"><span>Net P/L (published)</span><strong id="acctPnl">—</strong></div>
-                        <div class="acct-stat"><span>Deposits / withdrawals</span><strong id="acctFlows">—</strong></div>
-                        <div class="acct-stat"><span>Current balance</span><strong id="acctBalance">—</strong></div>
-                        <div class="acct-stat"><span>Total return</span><strong id="acctReturn">—</strong></div>
-                        <div class="acct-stat"><span>This month</span><strong id="acctMonth">—</strong></div>
-                        <div class="acct-stat"><span>Max drawdown</span><strong id="acctDrawdown">—</strong></div>
-                    </div>
-
-                    <form id="capitalForm" class="acct-form">
-                        <div class="form-group" style="margin: 0;">
-                            <label for="startingCapital">Starting Capital (<span class="currencyLabel">USD</span>) *</label>
-                            <input type="number" step="0.01" min="1" id="startingCapital" placeholder="e.g. 100000" required>
-                        </div>
-                        <button type="submit" class="btn btn-sm" id="saveCapitalBtn">💾 Save Capital</button>
-                    </form>
-                    <div class="form-help" id="capitalHint" style="margin-top: 10px;">
-                        Daily % = that day's P/L ÷ balance at the start of the day. Only <strong>Published</strong> days count; drafts are not counted until you publish them.
-                    </div>
-                </div>
-
-                <!-- Deposits / withdrawals: change the balance but are never counted as profit or loss -->
-                <div class="card" id="flowsCard">
-                    <div class="card-header">
-                        <h3 class="card-title">Deposit / Withdrawal</h3>
-                        <span style="font-size: 0.82rem; color: var(--text-muted);">Not counted as profit or loss</span>
-                    </div>
-                    <form id="flowForm">
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="flowDate">Date *</label>
-                                <input type="date" id="flowDate" required>
-                                <span class="form-help">Counted from the start of this day.</span>
-                            </div>
-                            <div class="form-group">
-                                <label for="flowType">Type *</label>
-                                <select id="flowType" required>
-                                    <option value="deposit">Deposit (+)</option>
-                                    <option value="withdrawal">Withdrawal (−)</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="flowAmount">Amount (<span class="currencyLabel">USD</span>) *</label>
-                                <input type="number" step="0.01" min="0.01" id="flowAmount" placeholder="e.g. 5000" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="flowNote">Note (Optional)</label>
-                                <input type="text" id="flowNote" maxlength="120" placeholder="e.g. Monthly top-up">
-                            </div>
-                        </div>
-                        <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
-                            <button type="submit" class="btn btn-sm" id="saveFlowBtn">➕ Add Entry</button>
-                        </div>
-                    </form>
-                    <div class="table-responsive" style="margin-top: 16px;">
-                        <table>
-                            <thead>
-                                <tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th><th style="text-align: right;">Actions</th></tr>
-                            </thead>
-                            <tbody id="flowsTableBody">
-                                <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">No deposits or withdrawals yet.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Quick Daily Entry Card -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title" id="formHeader">Add Daily Trading Record</h3>
-                        <button class="btn btn-outline btn-sm" id="cancelEditBtn" style="display: none;"
-                            onclick="resetPerformanceForm()">Cancel Edit</button>
-                    </div>
-
-                    <form id="performanceForm">
-                        <input type="hidden" id="editRecordId" value="">
-
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="perfDate">Trading Date *</label>
-                                <input type="date" id="perfDate" required>
-                                <span class="form-help">One record represents the overall result for this date.</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfPnl">Daily Net Realized P&L (<span class="currencyLabel">USD</span>) *</label>
-                                <input type="number" step="0.01" id="perfPnl" placeholder="e.g. 1450.00 or -320.50" required>
-                                <span class="form-help">Net realized P&L after trading costs. Enter losses with a minus sign (e.g. -250).</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfStatus">Trading Status *</label>
-                                <select id="perfStatus" required>
-                                    <option value="Profit">Profit</option>
-                                    <option value="Loss">Loss</option>
-                                    <option value="Break-even">Break-even</option>
-                                    <option value="No Trading">No Trading</option>
-                                </select>
-                                <span class="form-help">Auto-suggests based on P&L, or select manually.</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfTrades">Total Trades (Optional)</label>
-                                <input type="number" min="0" id="perfTrades" placeholder="e.g. 4">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfPips">Net Pips (Optional)</label>
-                                <input type="number" step="0.1" id="perfPips" placeholder="e.g. 85 or -40">
-                                <span class="form-help">Total pips for the day. Losses with a minus sign. Shown on the Performance Dashboard.</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfNetR">Net R for the Day (Optional)</label>
-                                <input type="number" step="0.01" id="perfNetR" placeholder="e.g. 1.5 or -1">
-                                <span class="form-help">Result in risk units: +2 = made twice your risk, -1 = lost one risk.</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfWinTrades">Winning Trades (Optional)</label>
-                                <input type="number" min="0" id="perfWinTrades" placeholder="e.g. 3">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfLossTrades">Losing Trades (Optional)</label>
-                                <input type="number" min="0" id="perfLossTrades" placeholder="e.g. 1">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfBeTrades">Break-even Trades (Optional)</label>
-                                <input type="number" min="0" id="perfBeTrades" placeholder="e.g. 0">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfWinRate">Win Rate % (Optional Manual Entry)</label>
-                                <input type="number" step="0.01" min="0" max="100" id="perfWinRate" placeholder="e.g. 75.0">
-                                <span class="form-help">Saved and displayed exactly as entered (never auto-overwritten).</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfRiskReward">Average Risk-to-Reward (Optional Manual Entry)</label>
-                                <input type="text" id="perfRiskReward" placeholder="e.g. 1:2.5 or 2.5">
-                                <span class="form-help">Saved and displayed exactly as entered.</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="perfPublication">Publication Status *</label>
-                                <select id="perfPublication" required>
-                                    <option value="Draft">Draft (Private, Admin Only)</option>
-                                    <option value="Published">Published (Visible on Public Website)</option>
-                                </select>
-                                <span class="form-help">Only Published records appear on the public website.</span>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label for="perfNotes">Market Notes (Optional)</label>
-                                <textarea id="perfNotes" placeholder="e.g., Gold London breakout session; followed trade plan, risk was kept to 1% per setup."></textarea>
-                            </div>
-                        </div>
-
-                        <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: flex-end;">
-                            <button type="submit" class="btn" id="savePerfBtn">💾 Save Performance Record</button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Saved Performance Records Table -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">All Saved Records</h3>
-                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                            <span id="recordCount" style="color: var(--text-muted); font-size: 0.85rem;">0 records</span>
-                            <button class="btn btn-outline btn-sm" id="downloadJournalBtn" type="button">⬇ Download Journal (CSV)</button>
-                        </div>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table id="performanceTable">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Net Realized P&L</th>
-                                    <th>Start Balance</th>
-                                    <th>Daily %</th>
-                                    <th>Status</th>
-                                    <th>Trades (W / L / BE)</th>
-                                    <th>Win Rate %</th>
-                                    <th>Avg R:R</th>
-                                    <th>Notes</th>
-                                    <th>Publication</th>
-                                    <th style="text-align: right;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="performanceTableBody">
-                                <tr>
-                                    <td colspan="11" style="text-align: center; color: var(--text-muted); padding: 30px;">
-                                        Loading records...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 2: STUDENT REVIEWS -->
-            <div id="tab-reviews" class="tab-content">
+            <!-- TAB 1: STUDENT REVIEWS -->
+            <div id="tab-reviews" class="tab-content active">
                 <!-- Homepage student numbers (published manually) -->
                 <div class="card" id="statsCard">
                     <div class="card-header">
@@ -920,8 +633,12 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="revLocation">Location / Cohort (Optional)</label>
-                                <input type="text" id="revLocation" placeholder="e.g. London, UK • Advanced Cohort">
+                                <label for="revLocation">Public badge or cohort (optional)</label>
+                                <input type="text" id="revLocation" list="reviewBadges" placeholder="No badge" maxlength="80">
+                                <datalist id="reviewBadges">
+                                    <option>Mentorship Graduate</option><option>Private Mentorship</option>
+                                    <option>VIP Signals</option><option>Community Member</option>
+                                </datalist>
                             </div>
 
                             <div class="form-group">
@@ -978,7 +695,7 @@
                                     <th>Privacy / Verification</th>
                                     <th>Rating</th>
                                     <th>Date</th>
-                                    <th>Cohort</th>
+                                    <th>Badge / Cohort</th>
                                     <th>Comment</th>
                                     <th>Status</th>
                                     <th style="text-align: right;">Actions</th>
@@ -997,7 +714,7 @@
                 </div>
             </div>
 
-            <!-- TAB 3: CONTACT INQUIRIES -->
+            <!-- TAB 2: CONTACT INQUIRIES -->
             <div id="tab-inquiries" class="tab-content">
                 <div class="card">
                     <div class="card-header">
@@ -1031,8 +748,47 @@
                 </div>
             </div>
 
-            <!-- TAB 4: SETTINGS & SQL SETUP -->
+            <!-- TAB 3: SETTINGS & SQL SETUP -->
             <div id="tab-settings" class="tab-content">
+                <!-- Open the private trading journal (works on any device once signed in here) -->
+                <div class="card" id="journalOpenCard">
+                    <div class="card-header">
+                        <h3 class="card-title">Trading Journal</h3>
+                        <a class="btn btn-sm" href="journal.html" id="openJournalBtn">📓 Open Trading Journal</a>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+                        Your journal is saved online. On any phone, tablet or computer, sign in here with the same email and password, then tap this button.
+                    </p>
+                </div>
+
+                <!-- Show / hide the whole Performance Tracker on the public website (site_settings.show_performance) -->
+                <div class="card" id="perfShowCard">
+                    <div class="card-header">
+                        <h3 class="card-title">Performance Tracker on Website</h3>
+                        <span id="perfShowStatus" style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">Checking…</span>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
+                        While this is off, visitors do not see the Performance Tracker anywhere: no menu link, no Home page section,
+                        no performance page and no results data. Your records are kept and the journal keeps updating them. Turn it on when you are ready to show it.
+                    </p>
+                    <button class="btn btn-sm" id="perfShowToggleBtn" type="button" disabled>Loading…</button>
+                    <div id="perfShowHint" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 10px;"></div>
+                </div>
+
+                <!-- Public USD returns switch (enforced by the database: site_settings + get_published_performance) -->
+                <div class="card" id="publicUsdCard">
+                    <div class="card-header">
+                        <h3 class="card-title">Public USD Returns</h3>
+                        <span id="publicUsdStatus" style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">Checking…</span>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
+                        Percentages are always shown to visitors. Turn this on to also show the daily USD profit/loss on the public website;
+                        turn it off to show percentages only. Your capital and balance are never shown to the public.
+                    </p>
+                    <button class="btn btn-sm" id="publicUsdToggleBtn" type="button" disabled>Loading…</button>
+                    <div id="publicUsdHint" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 10px;"></div>
+                </div>
+
                 <!-- Social media links on the public website (site_settings.social_links) -->
                 <div class="card" id="socialCard">
                     <div class="card-header">
@@ -1163,15 +919,6 @@
         const configModal = document.getElementById("configModal");
 
         // Forms
-        const performanceForm = document.getElementById("performanceForm");
-        const perfDate = document.getElementById("perfDate");
-        const perfPnl = document.getElementById("perfPnl");
-        const perfStatus = document.getElementById("perfStatus");
-        const perfTrades = document.getElementById("perfTrades");
-        const perfNotes = document.getElementById("perfNotes");
-        const perfPublication = document.getElementById("perfPublication");
-        const editRecordId = document.getElementById("editRecordId");
-
         const reviewForm = document.getElementById("reviewForm");
         const revStudentName = document.getElementById("revStudentName");
         const revRating = document.getElementById("revRating");
@@ -1183,23 +930,11 @@
         const revIsVerified = document.getElementById("revIsVerified");
         const editReviewId = document.getElementById("editReviewId");
 
-        let currentRecords = [];
         let currentReviews = [];
 
         // Auto-set today's date in entry form
         const todayStr = new Date().toISOString().split("T")[0];
-        perfDate.value = todayStr;
         if (revDate) revDate.value = todayStr;
-
-        // Auto-suggest status when P/L is typed
-        perfPnl.addEventListener("input", (e) => {
-            const val = parseFloat(e.target.value);
-            if (!isNaN(val)) {
-                if (val > 0) perfStatus.value = "Profit";
-                else if (val < 0) perfStatus.value = "Loss";
-                else perfStatus.value = "Break-even";
-            }
-        });
 
         // Tab Switching
         window.switchTab = (tabId) => {
@@ -1260,8 +995,6 @@
             authView.style.display = "none";
             dashboardView.style.display = "block";
             logoutBtn.style.display = "inline-flex";
-            document.getElementById("flowDate").value = todayStr;
-            refreshAccountAndRecords();
             loadPublicUsdSetting();
             loadPerfShow();
             loadSocial();
@@ -1271,28 +1004,9 @@
             updateCurrencyLabels();
         }
 
-        // ==========================================
-        // ACCOUNT CAPITAL, DEPOSITS / WITHDRAWALS & PERCENTAGES (admin-only)
-        // The daily % is calculated by the database (get_published_performance),
-        // the same numbers visitors see. Here the admin also sees the USD behind them.
-        // ==========================================
         const esc = (s) => String(s == null ? "" : s)
             .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        const money = (v, sign) => window.SPACFX.formatCurrency(Number(v) || 0, !!sign);
-        const fmtPctA = (v) => {
-            if (v === null || v === undefined || !Number.isFinite(v)) return "—";
-            const r = Math.abs(v) < 0.005 ? 0 : v;
-            return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2) + "%";
-        };
-        const pctClass = (v) => (v === null || !Number.isFinite(v)) ? "pct-flat" : (v > 0.0049 ? "pct-pos" : (v < -0.0049 ? "pct-neg" : "pct-flat"));
-        const compound = (list) => { let g = 1; list.forEach((p) => { if (Number.isFinite(p)) g *= 1 + p / 100; }); return (g - 1) * 100; };
-        const drawdown = (list) => {
-            let g = 1, peak = 1, worst = 0;
-            list.forEach((p) => { if (!Number.isFinite(p)) return; g *= 1 + p / 100; if (g > peak) peak = g; worst = Math.max(worst, (peak - g) / peak); });
-            return worst * 100;
-        };
-
         // ---- Homepage student numbers (site_settings; anyone can read, only admins can change) ----
         function renderStatsStatus(on, date) {
             const el = document.getElementById("statsStatus");
@@ -1522,195 +1236,6 @@
             } finally { btn.disabled = false; }
         });
 
-        let startingCapital = null;
-        let currentFlows = [];
-        let pctById = new Map();   // record id -> { pct, sb } from the database
-
-        async function loadAccount() {
-            const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
-            try {
-                const [acct, flows] = await Promise.all([
-                    supabase.from("trading_account").select("starting_capital").eq("id", 1).maybeSingle(),
-                    supabase.from("capital_flows").select("*").order("flow_date", { ascending: false }),
-                ]);
-                if (acct.error) throw acct.error;
-                if (flows.error) throw flows.error;
-                startingCapital = acct.data && acct.data.starting_capital !== null ? Number(acct.data.starting_capital) : null;
-                currentFlows = flows.data || [];
-                if (startingCapital !== null) document.getElementById("startingCapital").value = startingCapital;
-                renderFlows();
-            } catch (err) {
-                const missing = /trading_account|capital_flows|does not exist|schema cache/i.test(err.message || "");
-                document.getElementById("capitalHint").innerHTML = missing
-                    ? "⚠️ Percentage tracking is not set up in the database yet. Run <strong>supabase_percent_upgrade.sql</strong> in the Supabase SQL Editor once, then refresh this page."
-                    : "Could not load account: " + esc(err.message);
-            }
-        }
-
-        async function loadPercentages() {
-            const supabase = window.SPACFX.getClient();
-            pctById = new Map();
-            if (!supabase) return [];
-            try {
-                const { data, error } = await supabase.rpc("get_published_performance");
-                if (error) throw error;
-                (data || []).forEach((r) => pctById.set(r.id, {
-                    pct: r.daily_pct === null || r.daily_pct === undefined ? null : Number(r.daily_pct),
-                    sb: r.start_balance === null || r.start_balance === undefined ? null : Number(r.start_balance),
-                    date: String(r.trading_date).slice(0, 10),
-                    pnl: Number(r.daily_net_pnl) || 0,
-                }));
-                return data || [];
-            } catch (err) {
-                console.warn("Percentages unavailable:", err.message);
-                return [];
-            }
-        }
-
-        function renderAccountSummary() {
-            const pub = Array.from(pctById.values()).sort((a, b) => (a.date < b.date ? -1 : 1));
-            const netPnl = pub.reduce((s, r) => s + r.pnl, 0);
-            const flowsNet = currentFlows.reduce((s, f) => s + (Number(f.amount) || 0), 0);
-            const set = (id, html, cls) => { const el = document.getElementById(id); el.innerHTML = html; el.className = cls || ""; };
-            set("acctCapital", startingCapital === null ? "Not set" : money(startingCapital));
-            set("acctPnl", money(netPnl, true), netPnl > 0 ? "pct-pos" : netPnl < 0 ? "pct-neg" : "");
-            set("acctFlows", money(flowsNet, true));
-            set("acctBalance", startingCapital === null ? "—" : money(startingCapital + netPnl + flowsNet));
-            const pcts = pub.map((r) => r.pct).filter((p) => p !== null);
-            if (!pcts.length) {
-                ["acctReturn", "acctMonth", "acctDrawdown"].forEach((id) => set(id, "—", "pct-flat"));
-                return;
-            }
-            const total = compound(pcts);
-            const monthKey = todayStr.slice(0, 7);
-            const month = compound(pub.filter((r) => r.date.startsWith(monthKey) && r.pct !== null).map((r) => r.pct));
-            const dd = drawdown(pcts);
-            set("acctReturn", fmtPctA(total), pctClass(total));
-            set("acctMonth", fmtPctA(month), pctClass(month));
-            set("acctDrawdown", dd > 0.0049 ? fmtPctA(-dd) : "0.00%", dd > 0.0049 ? "pct-neg" : "pct-flat");
-        }
-
-        function renderFlows() {
-            const tbody = document.getElementById("flowsTableBody");
-            if (!currentFlows.length) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">No deposits or withdrawals yet.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = currentFlows.map((f) => {
-                const amt = Number(f.amount) || 0;
-                return `<tr>
-                    <td><strong>${esc(f.flow_date)}</strong></td>
-                    <td>${amt >= 0 ? "Deposit" : "Withdrawal"}</td>
-                    <td class="${amt >= 0 ? "pct-pos" : "pct-neg"}">${money(amt, true)}</td>
-                    <td>${f.note ? esc(f.note) : '<span style="color: var(--text-muted);">—</span>'}</td>
-                    <td style="text-align: right;"><button class="btn btn-danger btn-sm" onclick="deleteFlow('${esc(f.id)}')">Delete</button></td>
-                </tr>`;
-            }).join("");
-        }
-
-        // Download the full journal (all records, drafts included) as a CSV spreadsheet
-        document.getElementById("downloadJournalBtn").addEventListener("click", () => {
-            if (!currentRecords.length) { showNotice("No records to download yet.", "info"); return; }
-            const cell = (v) => {
-                if (v === null || v === undefined) return "";
-                const s = String(v);
-                return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-            };
-            const head = ["Date", "Status", "Publication", "Net P&L (USD)", "Start balance (USD)", "Daily %", "Net pips", "Net R",
-                "Trades", "Winning", "Losing", "Break-even", "Win rate %", "Avg R:R", "Notes"];
-            const rows = currentRecords.slice().sort((a, b) => (a.trading_date < b.trading_date ? -1 : 1)).map((r) => {
-                const c = pctById.get(r.id);
-                const counted = r.publication_status === "Published" && c;
-                return [
-                    r.trading_date, r.trading_status, r.publication_status, r.daily_net_pnl,
-                    counted && c.sb !== null ? c.sb.toFixed(2) : "",
-                    counted && c.pct !== null ? c.pct.toFixed(2) : "",
-                    r.net_pips, r.net_r, r.num_trades, r.winning_trades, r.losing_trades, r.be_trades,
-                    r.win_rate, r.risk_reward, r.market_notes,
-                ].map(cell).join(",");
-            });
-            const blob = new Blob(["﻿" + [head.join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `eshow-trades-journal-${todayStr}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            showNotice("Journal downloaded. Open it with Excel or Google Sheets.", "success");
-        });
-
-        // Reload everything that depends on capital, flows or records
-        async function refreshAccountAndRecords() {
-            await loadAccount();
-            await loadPerformanceRecords();
-        }
-
-        document.getElementById("capitalForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
-            const val = parseFloat(document.getElementById("startingCapital").value);
-            if (!(val > 0)) { showNotice("Enter a starting capital above 0.", "error"); return; }
-            const btn = document.getElementById("saveCapitalBtn");
-            btn.disabled = true;
-            try {
-                const { data, error } = await supabase.from("trading_account")
-                    .upsert({ id: 1, starting_capital: val }).select("starting_capital");
-                if (error) throw error;
-                if (!data || !data.length) throw new Error("Not permitted. Only allowlisted admins can change the capital.");
-                showNotice("Starting capital saved. All percentages were recalculated.", "success");
-                await refreshAccountAndRecords();
-            } catch (err) {
-                showNotice("Could not save capital: " + err.message, "error");
-            } finally {
-                btn.disabled = false;
-            }
-        });
-
-        document.getElementById("flowForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
-            const date = document.getElementById("flowDate").value;
-            const amt = parseFloat(document.getElementById("flowAmount").value);
-            const type = document.getElementById("flowType").value;
-            const note = document.getElementById("flowNote").value.trim() || null;
-            if (!date || !(amt > 0)) { showNotice("Enter a date and an amount above 0.", "error"); return; }
-            const btn = document.getElementById("saveFlowBtn");
-            btn.disabled = true;
-            try {
-                const { error } = await supabase.from("capital_flows")
-                    .insert([{ flow_date: date, amount: type === "withdrawal" ? -amt : amt, note }]);
-                if (error) throw error;
-                showNotice(`${type === "withdrawal" ? "Withdrawal" : "Deposit"} added. Balance and percentages were recalculated.`, "success");
-                document.getElementById("flowForm").reset();
-                document.getElementById("flowDate").value = todayStr;
-                await refreshAccountAndRecords();
-            } catch (err) {
-                showNotice("Could not add entry: " + err.message, "error");
-            } finally {
-                btn.disabled = false;
-            }
-        });
-
-        window.deleteFlow = async (id) => {
-            const f = currentFlows.find((x) => x.id === id);
-            if (!confirm(`Delete this ${f && Number(f.amount) < 0 ? "withdrawal" : "deposit"}${f ? " on " + f.flow_date : ""}?`)) return;
-            const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
-            try {
-                const { error } = await supabase.from("capital_flows").delete().eq("id", id);
-                if (error) throw error;
-                showNotice("Entry deleted. Balance and percentages were recalculated.", "info");
-                await refreshAccountAndRecords();
-            } catch (err) {
-                showNotice("Could not delete entry: " + err.message, "error");
-            }
-        };
-
         // Update Currency Labels
         function updateCurrencyLabels() {
             const cfg = window.SPACFX.getConfig();
@@ -1769,234 +1294,6 @@
         });
 
         // ==========================================
-        // PERFORMANCE RECORDS MANAGEMENT
-        // ==========================================
-
-        async function loadPerformanceRecords() {
-            const supabase = window.SPACFX.getClient();
-            const tbody = document.getElementById("performanceTableBody");
-            const recordCount = document.getElementById("recordCount");
-
-            if (!supabase) return;
-
-            tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--text-muted); padding: 20px;">Fetching records...</td></tr>`;
-
-            try {
-                const [{ data, error }] = await Promise.all([
-                    supabase.from("daily_performance").select("*").order("trading_date", { ascending: false }),
-                    loadPercentages(),
-                ]);
-
-                if (error) throw error;
-
-                currentRecords = data || [];
-                recordCount.textContent = `${currentRecords.length} record${currentRecords.length === 1 ? '' : 's'}`;
-                renderAccountSummary();
-
-                if (currentRecords.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--text-muted); padding: 30px;">No trading records saved yet. Use the form above to add your first day!</td></tr>`;
-                    return;
-                }
-
-                const dash = '<span style="color: var(--text-muted);">—</span>';
-                tbody.innerHTML = currentRecords.map(rec => {
-                    const pnlClass = rec.daily_net_pnl > 0 ? "status-profit" : (rec.daily_net_pnl < 0 ? "status-loss" : "status-neutral");
-                    const statusClass = rec.trading_status === "Profit" ? "status-profit" : (rec.trading_status === "Loss" ? "status-loss" : "status-neutral");
-                    const pubClass = rec.publication_status === "Published" ? "pub-published" : "pub-draft";
-                    const calc = pctById.get(rec.id);
-                    const isDraft = rec.publication_status !== "Published";
-                    const sbCell = isDraft ? '<span style="color: var(--text-muted); font-size: 0.78rem;">Draft — not counted</span>'
-                        : (calc && calc.sb !== null ? money(calc.sb) : dash);
-                    const pctCell = isDraft || !calc || calc.pct === null ? dash
-                        : `<span class="${pctClass(calc.pct)}">${fmtPctA(calc.pct)}</span>`;
-                    const has = (v) => v !== null && v !== undefined && v !== "";
-                    const wlb = [rec.winning_trades, rec.losing_trades, rec.be_trades].some(has)
-                        ? ` <span style="color: var(--text-muted);">(${has(rec.winning_trades) ? rec.winning_trades : 0} / ${has(rec.losing_trades) ? rec.losing_trades : 0} / ${has(rec.be_trades) ? rec.be_trades : 0})</span>` : "";
-
-                    return `
-                        <tr>
-                            <td><strong>${esc(rec.trading_date)}</strong></td>
-                            <td class="${pnlClass}" style="font-weight: 700;">
-                                ${window.SPACFX.formatCurrency(rec.daily_net_pnl, true)}
-                            </td>
-                            <td style="white-space: nowrap;">${sbCell}</td>
-                            <td style="white-space: nowrap;">${pctCell}</td>
-                            <td><span class="status-badge ${statusClass}">${esc(rec.trading_status)}</span></td>
-                            <td style="white-space: nowrap;">${has(rec.num_trades) ? rec.num_trades : '—'}${wlb}</td>
-                            <td>${has(rec.win_rate) ? esc(rec.win_rate) + '%' : dash}</td>
-                            <td>${has(rec.risk_reward) ? esc(rec.risk_reward) : dash}</td>
-                            <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${esc(rec.market_notes || '')}">
-                                ${rec.market_notes ? esc(rec.market_notes) : dash}
-                            </td>
-                            <td><span class="pub-badge ${pubClass}">${rec.publication_status}</span></td>
-                            <td style="text-align: right; white-space: nowrap;">
-                                <button class="btn btn-outline btn-sm" onclick="editPerformance('${rec.id}')">Edit</button>
-                                <button class="btn btn-outline btn-sm" onclick="togglePublishPerformance('${rec.id}', '${rec.publication_status}')">
-                                    ${rec.publication_status === 'Published' ? 'Unpublish' : 'Publish'}
-                                </button>
-                                <button class="btn btn-danger btn-sm" onclick="deletePerformance('${rec.id}')">Delete</button>
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
-
-            } catch (err) {
-                console.error("Error loading performance:", err);
-                tbody.innerHTML = `<tr><td colspan="11" style="color: var(--danger); text-align: center;">Error loading records: ${err.message}</td></tr>`;
-            }
-        }
-
-        // Save Performance Record
-        performanceForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
-
-            const recordId = editRecordId.value;
-            const dateVal = perfDate.value;
-            const pnlVal = parseFloat(perfPnl.value);
-            const statusVal = perfStatus.value;
-            const tradesVal = perfTrades.value !== "" ? parseInt(perfTrades.value, 10) : null;
-            const optInt = (id) => { const v = document.getElementById(id).value; return v !== "" ? parseInt(v, 10) : null; };
-            const optNum = (id) => { const v = document.getElementById(id).value; return v !== "" ? parseFloat(v) : null; };
-            const notesVal = perfNotes.value.trim() || null;
-            const pubVal = perfPublication.value;
-
-            const saveBtn = document.getElementById("savePerfBtn");
-            saveBtn.disabled = true;
-            saveBtn.textContent = "Saving...";
-
-            const recordData = {
-                trading_date: dateVal,
-                daily_net_pnl: pnlVal,
-                trading_status: statusVal,
-                num_trades: tradesVal,
-                winning_trades: optInt("perfWinTrades"),
-                losing_trades: optInt("perfLossTrades"),
-                be_trades: optInt("perfBeTrades"),
-                win_rate: optNum("perfWinRate"),
-                risk_reward: document.getElementById("perfRiskReward").value.trim() || null,
-                net_pips: optNum("perfPips"),
-                net_r: optNum("perfNetR"),
-                market_notes: notesVal,
-                publication_status: pubVal,
-            };
-
-            try {
-                if (recordId) {
-                    // Update existing
-                    const { error } = await supabase
-                        .from("daily_performance")
-                        .update(recordData)
-                        .eq("id", recordId);
-                    if (error) throw error;
-                    showNotice(`Record for ${dateVal} updated successfully.`, "success");
-                } else {
-                    // Insert (or conflict check on date)
-                    const { error } = await supabase
-                        .from("daily_performance")
-                        .insert([recordData]);
-
-                    if (error) {
-                        // Unique date constraint violation
-                        if (error.code === "23505") {
-                            showNotice(`A record already exists for date ${dateVal}. You can edit the existing record below.`, "error");
-                            return;
-                        }
-                        throw error;
-                    }
-                    showNotice(`Record for ${dateVal} added successfully.`, "success");
-                }
-
-                resetPerformanceForm();
-                await loadPerformanceRecords();
-            } catch (err) {
-                const msg = /net_pips|net_r/.test(err.message || "")
-                    ? "The Pips / R columns are not in the database yet. Run the pips upgrade SQL in Supabase once, then save again."
-                    : err.message;
-                showNotice("Failed to save record: " + msg, "error");
-            } finally {
-                saveBtn.disabled = false;
-                saveBtn.textContent = "💾 Save Performance Record";
-            }
-        });
-
-        // Edit Performance helper
-        window.editPerformance = (id) => {
-            const rec = currentRecords.find(r => r.id === id);
-            if (!rec) return;
-
-            editRecordId.value = rec.id;
-            perfDate.value = rec.trading_date;
-            perfPnl.value = rec.daily_net_pnl;
-            perfStatus.value = rec.trading_status;
-            perfTrades.value = rec.num_trades !== null ? rec.num_trades : "";
-            const fill = (id, v) => { document.getElementById(id).value = (v === null || v === undefined) ? "" : v; };
-            fill("perfWinTrades", rec.winning_trades);
-            fill("perfLossTrades", rec.losing_trades);
-            fill("perfBeTrades", rec.be_trades);
-            fill("perfWinRate", rec.win_rate);
-            fill("perfRiskReward", rec.risk_reward);
-            fill("perfPips", rec.net_pips);
-            fill("perfNetR", rec.net_r);
-            perfNotes.value = rec.market_notes || "";
-            perfPublication.value = rec.publication_status;
-
-            document.getElementById("formHeader").textContent = `Edit Record (${rec.trading_date})`;
-            document.getElementById("cancelEditBtn").style.display = "inline-flex";
-            window.scrollTo({ top: 120, behavior: "smooth" });
-        };
-
-        window.resetPerformanceForm = () => {
-            editRecordId.value = "";
-            performanceForm.reset();
-            perfDate.value = todayStr;
-            document.getElementById("formHeader").textContent = "Add Daily Trading Record";
-            document.getElementById("cancelEditBtn").style.display = "none";
-        };
-
-        window.togglePublishPerformance = async (id, currentStatus) => {
-            const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
-
-            const newStatus = currentStatus === "Published" ? "Draft" : "Published";
-            try {
-                const { error } = await supabase
-                    .from("daily_performance")
-                    .update({ publication_status: newStatus })
-                    .eq("id", id);
-                if (error) throw error;
-                showNotice(`Record status changed to ${newStatus}.`, "success");
-                await loadPerformanceRecords();
-            } catch (err) {
-                showNotice("Could not update status: " + err.message, "error");
-            }
-        };
-
-        window.deletePerformance = async (id) => {
-            const rec = currentRecords.find(r => r.id === id);
-            const dateStr = rec ? rec.trading_date : "this record";
-            if (!confirm(`Are you sure you want to permanently delete the trading record for ${dateStr}?`)) {
-                return;
-            }
-
-            const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
-
-            try {
-                const { error } = await supabase
-                    .from("daily_performance")
-                    .delete()
-                    .eq("id", id);
-                if (error) throw error;
-                showNotice("Record deleted successfully.", "info");
-                await loadPerformanceRecords();
-            } catch (err) {
-                showNotice("Failed to delete record: " + err.message, "error");
-            }
-        };
-
-        // ==========================================
         // STUDENT REVIEWS MANAGEMENT
         // ==========================================
 
@@ -2017,6 +1314,7 @@
                 currentReviews = data || [];
 
                 if (currentReviews.length === 0) {
+                    document.getElementById("pendingReviewBadge").textContent = "";
                     tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">No reviews added yet. Add verified student feedback using the form above.</td></tr>`;
                     return;
                 }
@@ -2039,7 +1337,11 @@
 
                     return `
                         <tr>
-                            <td><strong>${esc(rev.student_name)}</strong>${fromVisitor ? '<br><span class="pub-badge" style="background: rgba(96,165,250,0.15); color: #93c5fd; margin-top: 4px; display: inline-block;">Visitor submission</span>' : ''}</td>
+                            <td>
+                                ${rev.photo_jpeg ? `<img width="64" height="64" loading="lazy" alt="Review photo" style="display:block;border-radius:50%" src="data:image/jpeg;base64,${esc(rev.photo_jpeg)}">` : ""}
+                                <strong>${esc(rev.student_name)}</strong>
+                                ${fromVisitor ? '<br><span class="pub-badge" style="color:#93c5fd">Visitor submission</span>' : ''}
+                            </td>
                             <td style="white-space: nowrap;">
                                 <span class="pub-badge" style="background: ${isIdentified ? 'rgba(16,185,129,0.15)' : 'rgba(148,163,184,0.15)'}; color: ${isIdentified ? '#86efac' : '#cbd5e1'};">
                                     ${isIdentified ? 'Name Public' : 'Anonymous'}
@@ -2049,7 +1351,7 @@
                             <td style="color: var(--gold-primary); font-size: 1.05rem;">${stars}</td>
                             <td style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">${displayDate}</td>
                             <td>${esc(rev.location_or_batch || '—')}</td>
-                            <td style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${esc(rev.review_text)}">
+                            <td style="min-width: 220px; max-width: 340px; white-space: pre-wrap; overflow-wrap: anywhere;">
                                 "${esc(rev.review_text)}"
                             </td>
                             <td><span class="pub-badge ${pubClass}">${statusLabel}</span></td>
@@ -2058,7 +1360,7 @@
                                 <button class="btn ${rev.publication_status === 'Published' ? 'btn-outline' : ''} btn-sm" onclick="togglePublishReview('${rev.id}', '${rev.publication_status}', ${isVerified})">
                                     ${rev.publication_status === 'Published' ? 'Unpublish' : (isVerified ? 'Publish' : '✓ Verify & Publish')}
                                 </button>
-                                <button class="btn btn-danger btn-sm" onclick="deleteReview('${rev.id}')">Delete</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteReview('${rev.id}', this)">Delete review</button>
                             </td>
                         </tr>
                     `;
@@ -2104,7 +1406,9 @@
                     const { error } = await supabase
                         .from("student_reviews")
                         .update(reviewData)
-                        .eq("id", reviewId);
+                        .eq("id", reviewId)
+                        .eq("updated_at", editReviewId.dataset.version)
+                        .select("id").single();
                     if (error) throw error;
                     showNotice(`Review for ${nameVal} updated.`, "success");
                 } else {
@@ -2117,30 +1421,7 @@
                 resetReviewForm();
                 await loadReviews();
             } catch (err) {
-                // If columns aren't in Supabase yet, try fallback without the new columns so it doesn't break
-                if (err.message && err.message.includes("column")) {
-                    try {
-                        const fallbackData = {
-                            student_name: nameVal,
-                            rating: ratingVal,
-                            location_or_batch: locationVal,
-                            review_text: textVal,
-                            publication_status: pubVal,
-                        };
-                        if (reviewId) {
-                            await supabase.from("student_reviews").update(fallbackData).eq("id", reviewId);
-                        } else {
-                            await supabase.from("student_reviews").insert([fallbackData]);
-                        }
-                        showNotice(`Review saved! (Note: run the updated SQL in Supabase to enable verified & anonymity flags).`, "success");
-                        resetReviewForm();
-                        await loadReviews();
-                    } catch (fallbackErr) {
-                        showNotice("Failed to save review: " + fallbackErr.message, "error");
-                    }
-                } else {
-                    showNotice("Failed to save review: " + err.message, "error");
-                }
+                showNotice("Failed to save review: " + err.message, "error");
             } finally {
                 saveBtn.disabled = false;
             }
@@ -2151,6 +1432,7 @@
             if (!rev) return;
 
             editReviewId.value = rev.id;
+            editReviewId.dataset.version = rev.updated_at;
             revStudentName.value = rev.student_name;
             revRating.value = rev.rating;
             revDate.value = rev.review_date || (rev.created_at ? rev.created_at.split('T')[0] : todayStr);
@@ -2183,6 +1465,7 @@
 
             const newStatus = currentStatus === "Published" ? "Draft" : "Published";
             const changes = { publication_status: newStatus };
+            const version = currentReviews.find(row => row.id === id)?.updated_at;
             if (newStatus === "Published" && isVerified === false) {
                 if (!confirm("Mark this review as verified (a real Eshow Trades student) and publish it?")) return;
                 changes.is_verified = true;
@@ -2191,7 +1474,13 @@
                 const { error } = await supabase
                     .from("student_reviews")
                     .update(changes)
-                    .eq("id", id);
+                    .eq("id", id)
+                    .eq("updated_at", version)
+                    .select("id").single();
+                if (error?.code === "PGRST116") {
+                    await loadReviews();
+                    return showNotice("This review changed. Read the latest version before approving.", "error");
+                }
                 if (error) throw error;
                 showNotice(changes.is_verified ? "Review verified and published." : `Review status set to ${newStatus}.`, "success");
                 await loadReviews();
@@ -2200,18 +1489,27 @@
             }
         };
 
-        window.deleteReview = async (id) => {
-            if (!confirm("Are you sure you want to delete this review?")) return;
+        window.deleteReview = async (id, button) => {
+            const review = currentReviews.find(row => row.id === id);
+            if (!review || button.disabled) return;
+            if (!confirm(`Permanently delete the review by ${review.student_name}? This cannot be undone.\n\n${review.review_text.slice(0, 140)}`)) return;
             const supabase = window.SPACFX.getClient();
-            if (!supabase) return;
+            if (!supabase) return showNotice("Unable to connect to the reviews database.", "error");
 
+            button.disabled = true;
+            button.textContent = "Deleting…";
             try {
-                const { error } = await supabase.from("student_reviews").delete().eq("id", id);
+                const { data, error } = await supabase.from("student_reviews").delete().eq("id", id).select("id");
                 if (error) throw error;
+                if (data?.[0]?.id !== id) throw new Error("Review unavailable or permission denied. Refresh and try again.");
+                if (editReviewId.value === id) resetReviewForm();
                 showNotice("Review deleted.", "info");
                 await loadReviews();
             } catch (err) {
                 showNotice("Error deleting review: " + err.message, "error");
+            } finally {
+                button.disabled = false;
+                button.textContent = "Delete review";
             }
         };
 

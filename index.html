@@ -390,72 +390,37 @@
         <section id="reviews">
             <div class="container">
                 <div class="section-header fade-up">
-                    <span class="section-tag">Community Feedback</span>
-                    <h2>Experiences from the Mentorship Community.</h2>
-                    <p>
-                        Authentic feedback from verified traders who have completed the Eshow Trades advanced curriculum.
-                    </p>
+                    <span class="section-tag">Student reviews</span>
+                    <h2>Community Feedback</h2>
+                    <p class="review-motto">“The trade ends. The lesson stays.”</p>
+                    <p id="reviewSummary"></p>
                 </div>
 
                 <!-- Reviews Carousel Slider -->
                 <div class="reviews-carousel-wrapper fade-up" id="reviewsContainer">
-                    <div class="reviews-slider" id="reviewsSlider">
-                        <!-- Reviews dynamically loaded from Supabase -->
+                    <div class="reviews-slider" id="reviewsSlider" tabindex="0" role="region" aria-label="Student reviews">
+                        <div id="reviewTrack"></div>
                     </div>
-                    <!-- Mobile only: which review is showing (built by script) -->
                     <div class="reviews-dots" id="reviewsDots" role="group" aria-label="Choose a review" hidden></div>
                 </div>
 
-                <!-- Professional Empty State (when no published reviews exist) -->
-                <div class="empty-state rv-empty fade-up" id="reviewsEmptyState" style="display: none;">
-                    <!-- Decorative placeholder cards (no text, no fake reviews) -->
-                    <div class="rv-ghosts" aria-hidden="true">
-                        <div class="rv-ghost g1"><span class="rv-g-stars">★★★★★</span><i></i><i></i><i class="short"></i><span class="rv-g-author"><b></b><i></i></span></div>
-                        <div class="rv-ghost g2"><span class="rv-g-stars">★★★★★</span><i></i><i></i><i class="short"></i><span class="rv-g-author"><b></b><i></i></span></div>
-                        <div class="rv-ghost g3"><span class="rv-g-stars">★★★★★</span><i></i><i></i><i class="short"></i><span class="rv-g-author"><b></b><i></i></span></div>
-                    </div>
-
-                    <div class="rv-empty-main">
-                        <div class="rv-star-row" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
-                            <svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
-                            <svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
-                            <svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
-                            <svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
-                        </div>
-                        <h3 class="rv-empty-title">Verified Reviews Coming Soon</h3>
-                        <p class="rv-empty-text">
-                            Genuine experiences from our mentorship students will appear here once they are verified and approved by the Eshow Trades team.
-                        </p>
-
-                        <ol class="rv-steps">
-                            <li>
-                                <span class="rv-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>
-                                <span class="rv-step-title">Learn</span>
-                                <span class="rv-step-text">Students join the mentorship</span>
-                            </li>
-                            <li>
-                                <span class="rv-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
-                                <span class="rv-step-title">Share</span>
-                                <span class="rv-step-text">They write an honest review</span>
-                            </li>
-                            <li>
-                                <span class="rv-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
-                                <span class="rv-step-title">Verify</span>
-                                <span class="rv-step-text">We check it, then publish it</span>
-                            </li>
-                        </ol>
-                    </div>
+                <div id="reviewsEmptyState" style="display:none">
+                    <h3>How was your experience?</h3>
+                    <p>Share one lesson that stayed with you. Approved reviews will appear here.</p>
                 </div>
-
-<p class="reviews-note">Reviews from real Eshow Trades students. Individual results vary.</p>
+                <p class="reviews-note">Reviews reflect individual experiences. Results vary.</p>
+                <article id="myReview" hidden tabindex="-1" aria-live="polite">
+                    <img id="myPhoto" alt="" width="48" height="48" hidden>
+                    <strong></strong><p></p><small></small>
+                    <button type="button" id="forgetReview">Forget on this device</button>
+                </article>
                 <!-- Visitor review form: saved as a draft; appears only after admin approval -->
                 <div class="review-submit-wrap fade-up">
                     <button class="btn btn-outline" id="openReviewFormBtn" type="button" aria-expanded="false" aria-controls="visitorReviewCard">★ Write a Review</button>
                 </div>
                 <div class="review-form-card" id="visitorReviewCard" hidden>
                     <h3>Share Your Experience</h3>
-                    <p class="rf-intro">Your review is sent to Eshow Trades for approval and appears on the website once it is approved.</p>
+                    <p class="rf-intro">See your review here immediately. New reviews and edits need approval before going public. Editing removes the previous version from public view. Anyone using this browser profile can edit your submission.</p>
                     <form id="visitorReviewForm" novalidate>
                         <div class="rf-field">
                             <label id="vrStarsLabel">Your rating *</label>
@@ -472,11 +437,29 @@
                             <input type="text" id="vrName" maxlength="60" autocomplete="name" placeholder="e.g. Marcus T.">
                         </div>
                         <div class="rf-field">
+                            <label for="vrBadge">Public badge (optional)</label>
+                            <select id="vrBadge">
+                                <option value="">No badge</option>
+                                <option>Mentorship Graduate</option>
+                                <option>Private Mentorship</option>
+                                <option>VIP Signals</option>
+                                <option>Community Member</option>
+                            </select>
+                        </div>
+                        <div class="rf-field">
                             <label for="vrText">Your review *</label>
                             <textarea id="vrText" maxlength="1200" placeholder="What was your experience with Eshow Trades?"></textarea>
                         </div>
                         <div class="rf-field">
-                            <label class="rf-check"><input type="checkbox" id="vrShowName"> Show my name with the review</label>
+                            <label class="rf-check"><input type="checkbox" id="vrShowName"> Show my name and optional photo with the review</label>
+                        </div>
+                        <div class="rf-field" id="photoField">
+                            <label for="vrPhoto">Add or replace your profile photo</label>
+                            <small>Optional JPG up to 5 MB. To publish a photo, also choose to show your name.</small>
+                            <input id="vrPhoto" type="file" accept=".jpg,.jpeg,image/jpeg">
+                            <img id="photoPreview" width="56" height="56" alt="Cropped profile photo" hidden>
+                            <button id="removePhoto" type="button" hidden>Remove photo</button>
+                            <small id="photoError" role="alert"></small>
                         </div>
                         <div class="rf-field">
                             <label class="rf-check" for="vrAge"><input type="checkbox" id="vrAge"> I confirm I am 18 or older.</label>
@@ -487,7 +470,7 @@
                             <button type="button" class="btn btn-outline" id="vrCancel">Cancel</button>
                             <button type="submit" class="btn" id="vrSubmit">Submit Review</button>
                         </div>
-                        <div class="rf-status" id="vrStatus" role="status"></div>
+                        <div class="rf-status" id="vrStatus" role="status" tabindex="-1"></div>
                         <p class="form-privacy-note">By submitting, you agree to our <a href="privacy-policy.html">Privacy Policy</a></p>
                     </form>
                 </div>
@@ -731,7 +714,101 @@
                 openBtn.setAttribute("aria-expanded", String(open));
                 if (open) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
             };
-            openBtn.addEventListener("click", () => setOpen(card.hidden));
+            const preview = document.getElementById("myReview");
+            const submit = document.getElementById("vrSubmit");
+            const field = id => document.getElementById(id);
+            const storageKey = "eshow.review.key";
+            let key, mine, retryLoad = false;
+            let photo = null, photoJob = 0;
+            function setPhoto(value) {
+                photoJob++;
+                photo = value || null;
+                field("vrPhoto").value = "";
+                field("photoError").textContent = "";
+                field("removePhoto").hidden = field("photoPreview").hidden = !photo;
+                if (photo) field("photoPreview").src = "data:image/jpeg;base64," + photo;
+                else field("photoPreview").removeAttribute("src");
+                submit.disabled = false;
+            }
+            field("removePhoto").onclick = () => setPhoto(null);
+            field("vrPhoto").onchange = async event => {
+                const file = event.target.files[0];
+                if (!file) return;
+                const job = ++photoJob;
+                submit.disabled = true;
+                let bitmap;
+                try {
+                    if (!/\.jpe?g$/i.test(file.name) || file.size > 5242880) throw Error();
+                    const bytes = new Uint8Array(await file.slice(0,3).arrayBuffer());
+                    if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) throw Error();
+                    bitmap = await createImageBitmap(file);
+                    if (job !== photoJob) return;
+                    const size = Math.min(bitmap.width, bitmap.height);
+                    const canvas = document.createElement("canvas");
+                    canvas.width = canvas.height = 128;
+                    canvas.getContext("2d").drawImage(bitmap, (bitmap.width-size)/2, (bitmap.height-size)/2, size, size, 0, 0, 128, 128);
+                    const jpeg = canvas.toDataURL("image/jpeg", .82).split(",")[1];
+                    if (jpeg.length > 32768) throw Error();
+                    setPhoto(jpeg);
+                } catch {
+                    if (job !== photoJob) return;
+                    setPhoto(photo);
+                    field("photoError").textContent = "Choose a valid JPG or JPEG file up to 5 MB.";
+                } finally { bitmap?.close(); }
+            };
+            try { key = localStorage.getItem(storageKey); } catch {}
+            function display(row) {
+                mine = row;
+                preview.hidden = !row;
+                openBtn.textContent = row ? "Edit my review" : "★ Write a Review";
+                if (!row) return;
+                field("myPhoto").hidden = !(row.allow_name && row.photo_jpeg);
+                if (!field("myPhoto").hidden) field("myPhoto").src = "data:image/jpeg;base64," + row.photo_jpeg;
+                const published = row.publication_status === "Published" && row.is_verified;
+                preview.querySelector("strong").textContent = "Your review · " + (published ? "Published" : "Awaiting approval");
+                preview.querySelector("p").textContent = row.review_text;
+                preview.querySelector("small").textContent = ["★".repeat(row.rating), row.allow_name ? row.student_name : "Anonymous", row.location_or_batch].filter(Boolean).join("  ·  ");
+                submit.textContent = "Submit changes for approval";
+            }
+            field("forgetReview").onclick = () => {
+                if (!confirm("Remove edit access from this browser? Your review will remain on file. You cannot recover this key.")) return;
+                try { localStorage.removeItem(storageKey); } catch { return; }
+                key = null;
+                display(null);
+                form.reset();
+                setPhoto(null);
+                rating = 0;
+                paintStars(0);
+                submit.textContent = "Submit Review";
+                setOpen(false);
+            };
+            if (key) {
+                openBtn.disabled = true;
+                (async () => {
+                    try {
+                        const {data,error} = await window.SPACFX.getClient().rpc("my_review", {p_key:key});
+                        if (error) throw error;
+                        display(data);
+                    } catch {
+                        openBtn.textContent = "Retry loading my review";
+                        retryLoad = true;
+                    } finally { openBtn.disabled = false; }
+                })();
+            }
+            openBtn.addEventListener("click", () => {
+                if (retryLoad) return location.reload();
+                if (card.hidden && mine) {
+                    field("vrName").value = mine.student_name;
+                    field("vrText").value = mine.review_text;
+                    field("vrShowName").checked = mine.allow_name;
+                    setPhoto(mine.allow_name && mine.photo_jpeg);
+                    field("vrBadge").value = mine.location_or_batch || "";
+                    rating = mine.rating;
+                    paintStars(rating);
+                }
+                status.textContent = "";
+                setOpen(card.hidden);
+            });
             document.getElementById("vrCancel").addEventListener("click", () => setOpen(false));
 
             form.addEventListener("submit", async (e) => {
@@ -741,9 +818,10 @@
                 const ageOk = document.getElementById("vrAge").checked;
                 const showName = document.getElementById("vrShowName").checked;
                 const trap = document.getElementById("vrWebsite").value;
-                const say = (msg, ok) => { status.textContent = msg; status.style.color = ok ? "var(--profit-green)" : "var(--loss-red)"; };
+                const say = msg => { status.textContent = msg; status.style.color = "var(--loss-red)"; status.focus(); };
 
-                if (trap) { say("Thank you! Your review was sent for approval.", true); form.reset(); return; }
+                if (trap) { field("vrWebsite").value = ""; return say("An autofilled field blocked submission. Please submit again."); }
+                if (photo && !showName) return say("To include a photo, select “Show my name” or remove the photo to stay anonymous.");
                 if (!rating) return say("Please choose a star rating.");
                 if (name.length < 2) return say("Please enter your name.");
                 if (text.length < 10) return say("Please write at least a few words (10+ characters).");
@@ -753,181 +831,282 @@
                 if (!supabase) return say("Reviews can't be sent right now. Please try again later.");
 
                 const btn = document.getElementById("vrSubmit");
+                if (btn.disabled) return;
+                field("vrPhoto").disabled = field("removePhoto").disabled = field("vrShowName").disabled = true;
+                field("forgetReview").disabled = openBtn.disabled = field("vrCancel").disabled = true;
                 btn.disabled = true;
                 btn.textContent = "Sending...";
                 try {
-                    const { error } = await supabase.from("student_reviews").insert([{
+                    // randomUUID is unavailable on plain HTTP mobile previews.
+                    key ||= crypto.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+                        const n = crypto.getRandomValues(new Uint8Array(1))[0];
+                        return (c === "x" ? n & 15 : (n & 3) | 8).toString(16);
+                    });
+                    const changes = {
+                        ...(mine ? {id:mine.id, updated_at:mine.updated_at} : {}),
                         student_name: name,
-                        allow_name: showName,
-                        is_verified: false,
-                        rating,
-                        review_text: text,
-                        location_or_batch: null,
-                        review_date: new Date().toISOString().slice(0, 10),
-                        publication_status: "Draft",
-                        submitted_by_visitor: true,
-                    }]);
+                        allow_name: showName, rating, review_text: text,
+                        photo_jpeg: showName ? photo : null,
+                        location_or_batch: field("vrBadge").value || null
+                    };
+                    const {data,error} = await supabase.rpc("my_review", {p_key:key, p_changes:changes});
+                    // Older installations still accept new drafts until the migration runs.
+                    if (error?.code === "PGRST202" && !mine) {
+                        if (changes.photo_jpeg) return say("Photo storage isn’t enabled yet. Your text is here. Remove the photo to send a text-only review.");
+                        delete changes.photo_jpeg;
+                        const draft = { ...changes, is_verified:false, publication_status:"Draft", submitted_by_visitor:true };
+                        const result = await supabase.from("student_reviews").insert(draft);
+                        if (result.error) throw result.error;
+                        display(draft);
+                        field("forgetReview").hidden = true;
+                        openBtn.hidden = true;
+                        preview.querySelector("small").append(" · Editing is unavailable for this submission.");
+                        form.reset();
+                        setOpen(false);
+                        preview.focus();
+                        return;
+                    }
                     if (error) throw error;
+                    const wasPublic = mine?.publication_status === "Published";
+                    display(data);
+                    try { localStorage.setItem(storageKey,key); }
+                    catch { preview.querySelector("small").append(" · Editing available until you leave this page."); }
                     form.reset();
                     rating = 0;
                     paintStars(0);
-                    say("Thank you! Your review was sent and will appear once it is approved.", true);
+                    setOpen(false);
+                    preview.focus();
+                    if (wasPublic) location.reload();
                 } catch (err) {
                     console.warn("Review not sent:", err);
                     if (String(err && err.message).includes("SPACFX_RATE_LIMIT")) say("We are receiving a lot of reviews right now. Please try again in a few minutes.");
-                    else say("Sorry, your review could not be sent. Please try again later.");
+                    else if (/Review (changed|removed)/.test(err.message)) say("This review changed. Refresh the page before editing again.");
+                    else if (err.code === "PGRST202") say("Review editing is waiting for the site administrator to enable it.");
+                    else if (err.code === "42501") say("The database blocked this submission. Please notify the site administrator. Your text is still here.");
+                    else say("Could not save your review. Your text is still here. Please retry. " + (err.code || ""));
                 } finally {
+                    field("vrPhoto").disabled = field("removePhoto").disabled = field("vrShowName").disabled = false;
+                    field("forgetReview").disabled = openBtn.disabled = field("vrCancel").disabled = false;
                     btn.disabled = false;
-                    btn.textContent = "Submit Review";
+                    btn.textContent = mine ? "Submit changes for approval" : "Submit Review";
                 }
             });
         }
 
         // ==========================================
-        // REVIEWS CAROUSEL DOTS (mobile only — the dots are hidden on desktop by CSS)
-        // One dot per review; the active dot follows the swipe, and tapping a dot jumps to it.
-        // ==========================================
-        function setupReviewDots() {
-            const slider = document.getElementById("reviewsSlider");
-            const dots = document.getElementById("reviewsDots");
-            if (!slider || !dots) return;
-            const cards = Array.from(slider.querySelectorAll(".review-card"));
-            dots.innerHTML = "";
-            dots.hidden = cards.length < 2;
-            if (cards.length < 2) return;
-
-            cards.forEach((card, i) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.setAttribute("aria-label", `Review ${i + 1} of ${cards.length}`);
-                b.addEventListener("click", () => {
-                    const left = card.offsetLeft - (slider.clientWidth - card.offsetWidth) / 2;
-                    slider.scrollTo({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-                });
-                dots.appendChild(b);
-            });
-
-            const buttons = Array.from(dots.children);
-            let current = -1;
-            const update = () => {
-                const centre = slider.scrollLeft + slider.clientWidth / 2;
-                let best = 0, bestDist = Infinity;
-                cards.forEach((card, i) => {
-                    const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - centre);
-                    if (d < bestDist) { bestDist = d; best = i; }
-                });
-                if (best === current) return;
-                current = best;
-                buttons.forEach((b, i) => b.setAttribute("aria-current", i === best ? "true" : "false"));
-            };
-            let raf = 0;
-            if (!slider.dataset.dotsBound) {
-                slider.dataset.dotsBound = "1";
-                slider.addEventListener("scroll", () => {
-                    if (raf) return;
-                    raf = requestAnimationFrame(() => { raf = 0; slider._updateDots && slider._updateDots(); });
-                }, { passive: true });
-                window.addEventListener("resize", () => slider._updateDots && slider._updateDots());
-            }
-            slider._updateDots = update;
-            update();
+        // Public feedback is ranked and fetched in groups of five.
+        function reviewCard(row) {
+            const rating = Math.min(5, Math.max(1, Number(row.rating) || 1));
+            const name = row.allow_name !== false && row.student_name;
+            const image = name && row.photo_jpeg ? "data:image/jpeg;base64," + escapeHtml(row.photo_jpeg) : "eshow-logo-128.png";
+            const date = new Date(row.review_date ? row.review_date + "T00:00:00" : row.created_at || "");
+            const when = Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+            return `<article class="student-story" data-rating="${rating}" data-review="${escapeHtml(row.id)}">
+                <div class="story-heading">
+                    <span class="story-portrait"><img loading="lazy" src="${image}" width="46" height="46" alt=""></span>
+                    <div class="story-identity">
+                        <h3>${escapeHtml(name || "Anonymous")}</h3>
+                        <div class="story-rating" role="img" aria-label="${rating} out of 5 stars">${"★".repeat(rating)}<span>${"★".repeat(5-rating)}</span></div>
+                    </div>
+                </div>
+                <p class="story-text">${escapeHtml(row.review_text)}</p>
+                <div class="story-details">
+                    <time>${when}</time>
+                    ${row.location_or_batch ? `<span class="story-tag">${escapeHtml(row.location_or_batch)}</span>` : ""}
+                </div>
+            </article>`;
         }
 
-        // ==========================================
-        // STUDENT REVIEWS LOADING (REAL RECORDS ONLY)
-        // ==========================================
         async function fetchReviews() {
-            const supabase = window.SPACFX.getClient();
+            const client = window.SPACFX.getClient();
             const slider = document.getElementById("reviewsSlider");
-            const emptyState = document.getElementById("reviewsEmptyState");
             const wrapper = document.getElementById("reviewsContainer");
+            const empty = document.getElementById("reviewsEmptyState");
+            const summary = document.getElementById("reviewSummary");
+            const dots = document.getElementById("reviewsDots");
+            const mobile = matchMedia("(max-width: 768px)");
+            const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+            const pageSize = 5;
+            let index = 0, total = 0, legacy, pending, timer, visible = false;
+            let paused = reduced.matches, hovering = false;
+            const track = document.getElementById("reviewTrack");
+            const batches = new Map();
+            const slots = () => Number(getComputedStyle(slider).getPropertyValue("--slots")) || 1;
+            let layout = slots();
+            let touching = false;
 
-            if (!supabase) {
-                wrapper.style.display = "none";
-                emptyState.style.display = "block";
-                return;
-            }
-
-            try {
-                // Safe read: only published + verified reviews, hidden names never sent
-                let { data, error } = await supabase.rpc("get_public_reviews");
-                if (error) {
-                    // security SQL not run yet: fall back to the old direct read
-                    ({ data, error } = await supabase
-                        .from("student_reviews")
-                        .select("*")
-                        .eq("publication_status", "Published")
-                        .eq("is_verified", true) // only reviews the admin has marked as verified
-                        .order("created_at", { ascending: false }));
-                }
-
-                if (error) throw error;
-
-                if (!data || data.length === 0) {
-                    wrapper.style.display = "none";
-                    emptyState.style.display = "block";
-                    return;
-                }
-
-                wrapper.style.display = "block";
-                emptyState.style.display = "none";
-
-                slider.innerHTML = data.map((rev, idx) => {
-                    const r = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
-                    const stars = "★".repeat(r) + "☆".repeat(5 - r);
-                    const isIdentified = rev.allow_name !== false;
-                    const displayName = escapeHtml((isIdentified && rev.student_name) ? rev.student_name : "Mentorship Graduate");
-                    const displayAvatar = escapeHtml((isIdentified && rev.student_name) ? rev.student_name.charAt(0).toUpperCase() : "M");
-                    const isVerified = rev.is_verified !== false;
-
-                    let reviewDateStr = "";
-                    if (rev.review_date) {
-                        try {
-                            const d = new Date(rev.review_date + "T00:00:00");
-                            reviewDateStr = d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-                        } catch (e) {
-                            reviewDateStr = rev.review_date;
+            async function loadPage(number) {
+                const offset = number * pageSize;
+                let page;
+                if (!legacy) {
+                    const {data,error} = await client.rpc("review_page", {p_offset:offset});
+                    if (!error) {
+                        page = data;
+                    } else if (error.code === "PGRST202" && !offset) {
+                        let result = await client.rpc("get_public_reviews");
+                        if (result.error?.code === "PGRST202") {
+                            // Legacy sites without either public RPC still use their table policies.
+                            result = await client.from("student_reviews")
+                                .select("id,student_name,allow_name,rating,review_text,location_or_batch,review_date,created_at")
+                                .eq("publication_status","Published").eq("is_verified",true)
+                                .order("rating",{ascending:false}).order("created_at",{ascending:false});
                         }
-                    } else if (rev.created_at) {
-                        try {
-                            const d = new Date(rev.created_at);
-                            reviewDateStr = d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-                        } catch (e) {}
-                    }
-
-                    return `
-                        <div class="review-card fade-up stagger-${(idx % 4) + 1}">
-                            <div>
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                                    <div class="review-stars">${stars}</div>
-                                    ${isVerified ? '<span class="review-verified-pill">✓ Verified</span>' : ''}
-                                </div>
-                                <span class="review-qmark" aria-hidden="true">&ldquo;</span>
-                                <p class="review-quote">"${escapeHtml(rev.review_text)}"</p>
-                            </div>
-                            <div class="review-author">
-                                <div class="review-avatar">${displayAvatar}</div>
-                                <div class="review-meta" style="flex: 1;">
-                                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
-                                        <h5>${displayName}</h5>
-                                        ${reviewDateStr ? `<span style="font-size: 0.72rem; color: var(--text-dim);">${reviewDateStr}</span>` : ''}
-                                    </div>
-                                    <span>${escapeHtml(rev.location_or_batch || (isIdentified ? 'Mentorship Graduate' : (isVerified ? 'Verified Community Member' : 'Community Member')))}</span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join("");
-
-                // Animate review cards
-                initScrollAnimations();
-                setupReviewDots();
-
-            } catch (err) {
-                console.warn("Could not load reviews:", err.message);
-                wrapper.style.display = "none";
-                emptyState.style.display = "block";
+                        if (result.error) throw result.error;
+                        legacy = result.data.sort((a,b) => b.rating-a.rating || Date.parse(b.created_at)-Date.parse(a.created_at));
+                    } else throw error;
+                }
+                if (legacy) page = {rows:legacy.slice(offset,offset+pageSize), total:legacy.length,
+                    average:legacy.reduce((sum,row)=>sum+Number(row.rating),0)/legacy.length};
+                return page;
             }
+            function schedule() {
+                clearTimeout(timer);
+                if (!paused && !mobile.matches && visible && !hovering && !touching && !document.hidden && total > 1)
+                    timer = setTimeout(() => move(1), 8000);
+            }
+            function update() {
+                dots.hidden = total < 2;
+                if (!dots.hidden) {
+                    const first = Math.max(0, Math.min(index - 2, total - 5));
+                    const focused = dots.contains(document.activeElement);
+                    dots.replaceChildren();
+                    for (let i=first; i<Math.min(first+5,total); i++) {
+                        const dot = document.createElement("button");
+                        dot.type = "button";
+                        dot.setAttribute("aria-label", `Review ${i+1} of ${total}`);
+                        dot.setAttribute("aria-current", String(i === index));
+                        dot.onclick = () => {
+                            pause();
+                            if (i !== index) move(i - index);
+                        };
+                        dots.append(dot);
+                        if (focused && i === index) dot.focus({preventScroll:true});
+                    }
+                }
+                schedule();
+            }
+            async function getBatch(number) {
+                if (!batches.has(number)) {
+                    batches.set(number, loadPage(number).catch(error => {
+                        batches.delete(number);
+                        throw error;
+                    }));
+                }
+                return batches.get(number);
+            }
+            let renderId = 0;
+            async function showReview(target, direction = 0, drag = 0) {
+                const request = ++renderId;
+                const count = Math.min(layout, total);
+                const middle = Math.floor(count / 2);
+                const rows = await Promise.all(Array.from({length:count}, async (_, position) => {
+                    const i = (target + position - middle + total) % total;
+                    const page = await getBatch(Math.floor(i / pageSize));
+                    return page.rows[i % pageSize];
+                }));
+                if (request !== renderId) return;
+                if (rows.some(row => !row)) throw Error("Review list changed");
+                index = target;
+                track.innerHTML = rows.map(reviewCard).join("");
+                track.classList.toggle("even", count % 2 === 0);
+                const center = track.children[middle];
+                center.setAttribute("aria-current", "true");
+                slider.setAttribute("aria-label", `Student reviews, centered on ${index+1} of ${total}`);
+                track.style.removeProperty("transform");
+                if (!reduced.matches && direction) {
+                    const step = center.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
+                    track.animate([{transform:`translateX(${direction*step + drag}px)`}, {transform:"translateX(0)"}],
+                        {duration:420,easing:"cubic-bezier(.2,.75,.24,1)"});
+                    for (const card of track.children) {
+                        card.animate([{transform:`perspective(900px) rotateY(${direction * 5}deg)`}, {transform:"none"}], {duration:440});
+                    }
+                }
+                const first = await getBatch(0);
+                summary.textContent = `★ ${Number(first.average).toFixed(1)} / 5  ·  ${total} review${total === 1 ? "" : "s"}`;
+                update();
+            }
+            async function move(direction, drag = 0) {
+                if (pending || total < 2) return;
+                pending = true;
+                try {
+                    await showReview((index + direction + total) % total, Math.sign(direction), drag);
+                } catch {
+                    summary.textContent = "Couldn’t load this review. Swipe again to retry.";
+                } finally {
+                    pending = false;
+                    schedule();
+                }
+            }
+            try {
+                total = (await getBatch(0)).total;
+                wrapper.style.display = total ? "block" : "none";
+                empty.style.display = total ? "none" : "block";
+                if (total) await showReview(Math.floor(Math.min(layout,total)/2));
+            } catch (error) {
+                console.warn("Could not load reviews",error.message);
+                summary.textContent = "Reviews are temporarily unavailable.";
+                wrapper.style.display = "none";
+            }
+            if (!total) return;
+            const pause = () => { paused = true; schedule(); };
+            dots.addEventListener("focusin", pause);
+            slider.onmouseenter = () => { hovering = true; schedule(); };
+            slider.onmouseleave = () => { hovering = false; schedule(); };
+            slider.addEventListener("focusin", event => {
+                if (event.target.matches(":focus-visible")) pause();
+            });
+            slider.onkeydown = event => {
+                if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                    event.preventDefault();
+                    pause();
+                    move(event.key === "ArrowLeft" ? -1 : 1);
+                }
+            };
+            let startX, startY, drag = 0;
+            slider.onpointerdown = event => {
+                if (!event.isPrimary || pending) return;
+                startX = event.clientX;
+                startY = event.clientY;
+                touching = true;
+                slider.setPointerCapture?.(event.pointerId);
+                pause();
+            };
+            slider.onpointermove = event => {
+                if (!touching || !event.isPrimary || reduced.matches) return;
+                drag = Math.max(-110, Math.min(110, (event.clientX-startX)*.65));
+                if (total > 1) track.style.transform = `translateX(${drag}px)`;
+                track.style.setProperty("--turn", `${drag*.45}deg`);
+                track.style.setProperty("--drift", `${-drag*.18}px`);
+            };
+            function endDrag() {
+                touching = false;
+                drag = 0;
+                track.style.removeProperty("--turn");
+                track.style.removeProperty("--drift");
+                track.style.removeProperty("transform");
+                schedule();
+            }
+            slider.onpointercancel = endDrag;
+            slider.onpointerup = event => {
+                if (!touching || !event.isPrimary) return;
+                const distance = event.clientX-startX;
+                const shift = drag;
+                endDrag();
+                if (Math.abs(distance) > 34 && Math.abs(distance) > Math.abs(event.clientY-startY)) {
+                    move(distance < 0 ? 1 : -1, shift);
+                }
+            };
+            new ResizeObserver(() => {
+                if (layout === slots()) return;
+                layout = slots();
+                showReview(index).catch(() => { summary.textContent = "Couldn’t load more reviews. Swipe to retry."; });
+            }).observe(slider);
+            mobile.addEventListener("change", update);
+            reduced.addEventListener("change", pause);
+            document.addEventListener("visibilitychange", schedule);
+            new IntersectionObserver(([entry]) => {visible = entry.isIntersecting; schedule();}).observe(slider);
+            update();
+            initScrollAnimations();
         }
 
         // ==========================================

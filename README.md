@@ -33,8 +33,10 @@ Your project is built with:
    - No pricing, discounts, or installment plans displayed.
 
 4. **Student Mentorship Reviews:**
-   - Section titled: **“EXPERIENCES FROM THE MENTORSHIP COMMUNITY.”**
-   - Touch-friendly horizontal carousel with gold accents.
+   - **Community Feedback** shows verified, approved reviews and optional badges.
+   - For an existing student_reviews table, run `supabase_review_edits.sql` in the Supabase SQL Editor. Serve over HTTPS or localhost.
+   - Each browser profile stores a private key for one new review. Edits return it to Draft and clear verification. Approve the revised text in Admin → Mentorship Reviews. Existing reviews without keys remain admin-managed.
+   - Re-run the updated `supabase_review_edits.sql` to enable optional 128px JPEG portraits and highest-rated-first batches of five. The older public function still supports text reviews, ranked within its latest 100 results.
    - Displays a professional empty state when zero reviews are published—no fake names or simulated testimonials.
 
 5. **Private Administrator Dashboard (`admin.html`):**
